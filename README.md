@@ -1,81 +1,97 @@
-| Download | Contribute | Support Server |
-|-------|----------|---------|
-| [![release](https://img.shields.io/github/release/jays2kings/tachiyomi.svg?maxAge=3600&label=download)](https://github.com/jays2kings/tachiyomiJ2K/releases) | [![Translation status](https://hosted.weblate.org/widgets/tachiyomi/-/tachiyomi-j2k/svg-badge.svg)](https://hosted.weblate.org/engage/tachiyomi/?utm_source=widget) | [![Discord](https://img.shields.io/discord/349436576037732353.svg?label=discord&labelColor=7289da&color=2c2f33&style=flat)](https://discord.gg/mihon) |
+<div align="center">
 
+<img src="./.github/readme-images/app-icon.png" alt="Grayghost icon" width="128"/>
 
-# ![app icon](./.github/readme-images/app-icon.png)TachiyomiJ2K
-TachiyomiJ2K is a free and open source manga reader for Android 6.0 and above. Based on the original Tachiyomi, now continued as [Mihon](https://mihon.app)
+# Grayghost
 
-![screenshots of app](./.github/readme-images/screens.gif)
+### Comic and manga reader for Android, with reading orders
+
+Follow big comic events issue by issue, keep track of what you read, and read manga the way you're used to.<br/>
+Based on [TachiyomiJ2K](https://github.com/Jays2Kings/tachiyomiJ2K).
+
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-0877d2?labelColor=27303D)](./LICENSE)
+![Android 8.0 or higher](https://img.shields.io/badge/Android-8.0%2B-3ddc84?labelColor=27303D)
+
+<img src="./.github/readme-images/reading-orders.webp" alt="Reading orders in progress" width="31%"/>
+<img src="./.github/readme-images/discover.webp" alt="Well-known events to discover" width="31%"/>
+<img src="./.github/readme-images/reading-order.webp" alt="Page of a reading order" width="31%"/>
+
+</div>
+
+## Download
+
+There is no release yet. Until then, you can [build the app yourself](#building).
+
+*Requires Android 8.0 or higher.*
 
 ## Features
 
-Features of Tachiyomi include:
-* Online reading from a variety of sources
-* Local reading of downloaded content
-* A configurable reader with multiple viewers, reading directions and other settings.
-* [MyAnimeList](https://myanimelist.net/), [AniList](https://anilist.co/), [Kitsu](https://kitsu.io/explore/anime), [Shikimori](https://shikimori.one), and [Manga Updates](https://www.mangaupdates.com/) support
-* Categories to organize your library
-* Automatic light and dark themes
-* Schedule updating your library for new chapters
-* Create backups locally to read offline or to your desired cloud service 
+Grayghost adds reading orders and comic tracking to TachiyomiJ2K. Both rely on a third-party extension for BatCave, which is not part of this project.
 
-Plus some new features in this fork such as:
-* New Manga details screens, themed by their manga covers
-* Combine 2 pages while reading into a single one for a better tablet experience
-* An expanded toolbar for easier one handed use (with the option to reduce the size back down)
-* Floating searchbar to easily start a search in your library or while browsing
-* Library redesigned as a single list view: See categories listed in a vertical view, that can be collasped or expanded with a tap
-* Staggered Library grid
-* Drag & Drop Sorting in Library
-* Dynamic Categories: Group your library automatically by the tags, tracking status, source, and more
-* New Recents page: Providing quick access to newly added manga, new chapters, and to continue where you left on in a series
-* Stats Page
-* New Themes
-* Dynamic Shortcuts: open the latest chapter of what you were last reading right from your homescreen
-* [New material snackbar](.github/readme-images/material%20snackbar.png): Removing manga now auto deletes chapters and has an undo button in case you change your mind
-* Batch Auto-Source Migration (taken from [TachiyomiEH](https://github.com/NerdNumber9/TachiyomiEH))
-* [Share sheets upgrade for Android 10](.github/readme-images/share%20menu.png)
-* View all chapters right in the reader
-* A lot more Material Design You additions
-* Android 12 features such as automatic extension and app updates
+### Reading orders
 
-## Issues, Feature Requests and Contributing
+* Events, creator runs and character histories from the [CBL-ReadingLists](https://github.com/DieselTech/CBL-ReadingLists) project, without an account
+* Suggestions for what is popular, on screen now, or coming to screen
+* All issues in one list, in the right order, even when the story runs through many series
+* Pick up where you left off, from the reading order or from Recents
+* Issues you've already read are ticked off, and each comic's page shows the reading orders it's in
+* Open your own `.cbl` files
 
-Please make sure to read the full guidelines. Your issue may be closed without warning if you do not.
+### Comic tracking
 
-<details><summary>Issues</summary>
+* **BatCave account:** syncs read issues and pages in both directions
+* **[Metron](https://metron.cloud) and [VerseDB](https://versedb.com):** add the issues you read in Grayghost to your collection, marked as read
+* **[League of Comic Geeks](https://leagueofcomicgeeks.com):** export what you read in Grayghost to a file for the site's Bulk Import, with a preview first
 
-1. **Before reporting a new issue, take a look at the [FAQ](https://mihon.app/docs/faq/general), the [changelog](https://github.com/jays2kings/tachiyomi/releases) and the already opened [issues](https://github.com/mihonapp/mihon/issues).**
-2. If you are unsure, ask here: [![Discord](https://img.shields.io/discord/349436576037732353.svg)](https://discord.gg/mihon)
+<details>
+<summary><b>Features from TachiyomiJ2K</b></summary>
+
+* Online reading from a variety of sources, and local reading of downloaded content
+* A configurable reader with multiple viewers, reading directions and other settings
+* Trackers: [MyAnimeList](https://myanimelist.net/), [AniList](https://anilist.co/), [Kitsu](https://kitsu.app/), [MangaUpdates](https://www.mangaupdates.com/), [Shikimori](https://shikimori.one), [Bangumi](https://bgm.tv/), [MangaBaka](https://mangabaka.org) and Hikka, plus Komga, Kavita and Suwayomi for your own server
+* Categories, and dynamic categories that group your library by tag, tracking status, source and more
+* Library as a single list, with a staggered grid and drag & drop sorting
+* Details pages themed by their covers
+* Two pages combined into one, for tablets
+* Recents page with new chapters and where you left off
+* Batch migration between sources
+* Light and dark themes, and a stats page
+* Scheduled library updates
+* Backups of your library, made by hand or automatically
 
 </details>
 
-<details><summary>Bugs</summary>
+## Building
 
-* Include version (Setting > About > Version)
- * If not latest, try updating, it may have already been solved
- * Dev version is equal to the number of commits as seen in the main page
-* Include steps to reproduce (if not obvious from description)
-* Include screenshot (if needed)
-* If it could be device-dependent, try reproducing on another device (if possible)
-* For large logs use http://pastebin.com/ (or similar)
-* Don't group unrelated requests into one issue
+You need JDK 21 and the Android SDK, with `ANDROID_HOME` set to the folder of the SDK.
 
-</details>
+```bash
+git clone https://github.com/Dxnxsh/Grayghost.git
+cd Grayghost
+./gradlew :app:assembleDevQuick
+```
 
-<details><summary>Feature Requests</summary>
+The app files are then in `app/build/outputs/apk/dev/quick`. If you're not sure which one you need, take `app-dev-universal-quick.apk`. This build is in English only.
 
-* Write a detailed issue, explaning what it should do or how. Avoid writing just "like X app does"
-* Include screenshot (if needed)
+## Problems
 
-Source requests should be checked at https://mihon.app/docs/faq/browse/extensions, they do not belong in this repository.
-</details>
+Please don't report problems with Grayghost to TachiyomiJ2K or Mihon, because their developers didn't make these changes. For general questions about the app, the [Mihon guides](https://mihon.app/docs/faq/general) are a good place to start.
 
-## FAQ
+## Credits
 
-[See our website.](https://mihon.app/)
-You can also reach out to us on [Discord](https://discord.gg/mihon).
+* [TachiyomiJ2K](https://github.com/Jays2Kings/tachiyomiJ2K) by Jays2Kings, which this app is built on
+* [Tachiyomi](https://github.com/tachiyomiorg), the original app, and [Mihon](https://github.com/mihonapp/mihon), which continues it
+* [CBL-ReadingLists](https://github.com/DieselTech/CBL-ReadingLists) and the sites named with each list, for the reading orders
+* [Wikipedia](https://www.wikipedia.org), for descriptions ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)) and some of the covers
+* [Grand Comics Database](https://www.comics.org) and [Metron](https://metron.cloud), for release dates
+
+## Disclaimer
+
+Grayghost is an independent, open source project. It is not affiliated with, endorsed by or sponsored by TachiyomiJ2K, Mihon, any content provider, any tracking service or any publisher.
+
+This application does not host or distribute any content. Content is accessed through third-party extensions, which are not part of this project. Users are responsible for complying with the laws that apply to them and with the terms of the services they use.
+
+All trademarks, characters and cover images are the property of their respective owners.
 
 ## License
 
@@ -92,7 +108,3 @@ You can also reach out to us on [Discord](https://discord.gg/mihon).
     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
     See the License for the specific language governing permissions and
     limitations under the License.
-
-## Disclaimer
-
-The developer of this application does not have any affiliation with the content providers available.
