@@ -247,7 +247,8 @@ open class WebtoonRecyclerView
 
         inner class GestureListener : GestureDetectorWithLongTap.Listener() {
             override fun onSingleTapConfirmed(ev: MotionEvent): Boolean {
-                tapListener?.invoke(ev)
+                // Confirmed after a delay, by when the reader can be gone
+                if (isAttachedToWindow) tapListener?.invoke(ev)
                 return false
             }
 

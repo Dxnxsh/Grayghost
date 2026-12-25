@@ -482,7 +482,7 @@
     <string name="nsfw_sources">NSFW (18+) източници</string>
     <string name="show_in_sources_and_extensions">Показвай в списъка с източници и разширения</string>
     <string name="log_out_from_">Искате ли да излезете от %1$s\?</string>
-    <string name="webview_is_required">WebView е необходим за Tachiyomi</string>
+    <string name="webview_is_required">WebView е необходим за Grayghost</string>
     <string name="next">След</string>
     <string name="top">Горна част</string>
     <string name="warning">Предупреждение</string>
@@ -553,7 +553,7 @@
     <string name="dont_auto_update">Не актуализирайте автоматично</string>
     <string name="all_files_permission_required">Необходими са разрешения за файлове</string>
     <string name="category_deleted">Изтрита категория</string>
-    <string name="external_storage_permission_notice">TachiyomiJ2K изисква достъп до всички файлове в Android 11, за да изтегля глави, да създава автоматични резервни копия и да чете локални серии.
+    <string name="external_storage_permission_notice">Grayghost изисква достъп до всички файлове в Android 11, за да изтегля глави, да създава автоматични резервни копия и да чете локални серии.
 \n
 \nНа следващия екран позволете \"Разрешаване на достъп за управление на всички файлове.\"</string>
     <string name="add_categories">Добавете категории</string>
@@ -590,7 +590,7 @@
     <string name="yin">Ин</string>
     <string name="by_default_side_nav_info">По подразбиране страничната навигация се използва за някои телефони и малки таблети, когато са в хоризонтално положение, и винаги се показва на по-големи таблети</string>
     <string name="app_shortcuts">Преки пътища за приложения</string>
-    <string name="download_queue_size_warning">Предупреждение: големите масови изтегляния могат да доведат до забавяне на източниците и/или блокиране на Tachiyomi. Натиснете тук, за да научите повече.</string>
+    <string name="download_queue_size_warning">Предупреждение: големите масови изтегляния могат да доведат до забавяне на източниците и/или блокиране на Grayghost. Натиснете тук, за да научите повече.</string>
     <string name="restrictions_">Ограничения: %1$s</string>
     <string name="include_in_global_update">Включване в глобалното актуализиране</string>
     <string name="certain_buttons_can_be_found">Някои бутони могат да бъдат намерени на други места, ако са деактивирани тук</string>
@@ -684,7 +684,7 @@
     <string name="auto_updates">Автоматични актуализации</string>
     <string name="auto_update_app">Приложение за автоматично актуализиране</string>
     <string name="over_wifi_only">Само през Wi-Fi</string>
-    <string name="external_storage_download_notice">TachiyomiJ2K изисква достъп до всички файлове, за да изтегли главите. Докоснете тук, след което разрешете \"Разрешаване на достъп за управление на всички файлове.\"</string>
+    <string name="external_storage_download_notice">Grayghost изисква достъп до всички файлове, за да изтегли главите. Докоснете тук, след което разрешете \"Разрешаване на достъп за управление на всички файлове.\"</string>
     <string name="could_not_install_update">Не можа да се инсталира актуализация</string>
     <string name="update_completed">Завършена актуализация</string>
     <string name="your_library">Вашата библиотека</string>
@@ -1004,7 +1004,7 @@
     </plurals>
     <string name="update_tracking_marked_read">Обновяване на следенето когато е отбелязана като прочетена</string>
     <string name="open_source_repo">Репо с отворен код</string>
-    <string name="action_add_repo_message">Добави допълнителни репота към Tachiyomi. Това трябва да е уеб адрес който завършва на \"index.min.json\"</string>
+    <string name="action_add_repo_message">Добави допълнителни репота към Grayghost. Това трябва да е уеб адрес който завършва на \"index.min.json\"</string>
     <string name="error_repo_exists">Това репо вече съществува!</string>
     <string name="snack_repo_deleted">Репото е изтрито</string>
     <string name="repo_cannot_be_blank">Името на репото не може да е празно</string>

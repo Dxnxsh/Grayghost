@@ -1,0 +1,62 @@
+{
+"count": 4,
+"next": null,
+"results": [
+{
+"id": 89288,
+"name": "Avengers: Time Runs Out",
+"year_began": 2015,
+"country": "us",
+"language": "en",
+"publisher": {
+"id": 78,
+"name": "Marvel"
+},
+"publication_type": "book",
+"binding": "hardcover",
+"issue_count": 4
+},
+{
+"id": 92245,
+"name": "Avengers: Time Runs Out",
+"year_began": 2015,
+"country": "us",
+"language": "en",
+"publisher": {
+"id": 78,
+"name": "Marvel"
+},
+"publication_type": "book",
+"binding": "trade paperback",
+"issue_count": 4
+},
+{
+"id": 103896,
+"name": "Avengers: Time Runs Out",
+"year_began": 2016,
+"country": "us",
+"language": "en",
+"publisher": {
+"id": 78,
+"name": "Marvel"
+},
+"publication_type": "book",
+"binding": "hardcover with dustjacket",
+"issue_count": 1
+},
+{
+"id": 239782,
+"name": "Avengers: Time Runs Out [Marvel Premier Collection]",
+"year_began": 2026,
+"country": "us",
+"language": "en",
+"publisher": {
+"id": 78,
+"name": "Marvel"
+},
+"publication_type": "book",
+"binding": "trade paperback",
+"issue_count": 1
+}
+]
+}

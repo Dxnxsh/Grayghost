@@ -636,7 +636,7 @@
     <string name="newly_added">最近追加された</string>
     <string name="can_be_found_in_library_filters">ライブラリのフィルターを展開して見つけることもできます</string>
     <string name="delete_old_covers_in_library_used_">ライブラリ内の項目のうち、更新済みの古い表紙や使用されていないキャッシュされた表紙を削除します。\n現在使用中: %1$s</string>
-    <string name="webview_is_required">Tachiyomi には WebView が必要です</string>
+    <string name="webview_is_required">Grayghost には WebView が必要です</string>
     <string name="you_can_migrate_in_library">ライブラリで項目を選択して移行することもできます</string>
     <string name="when_sorting_ignore_articles">アルファベット順に並べ替える場合は、項目のタイトルの先頭にある冠詞（a、an、the）を無視して並べ替えます</string>
     <string name="sort_by_ignoring_articles">冠詞を無視してソート</string>
@@ -807,8 +807,8 @@
     <string name="by_chapter_number">章の数に基づく</string>
     <string name="by_source_order">ソースでの順位に基づく</string>
     <string name="not_bookmarked">未ブックマーク</string>
-    <string name="external_storage_download_notice">TachiyomiJ2K は章をダウンロードするためにすべてのファイルへのアクセス権限を必要とします。ここをタップして、「全ファイルの管理権を付与」を有効にしてください。</string>
-    <string name="external_storage_permission_notice">Android 11 以降では、TachiyomiJ2K が章のダウンロード、自動バックアップの作成、ローカルシリーズの閲覧を行うために、すべてのファイルへのアクセス権限を必要とします。 \n\n次の画面で「全ファイルの管理権を付与」を有効にしてください。</string>
+    <string name="external_storage_download_notice">Grayghost は章をダウンロードするためにすべてのファイルへのアクセス権限を必要とします。ここをタップして、「全ファイルの管理権を付与」を有効にしてください。</string>
+    <string name="external_storage_permission_notice">Android 11 以降では、Grayghost が章のダウンロード、自動バックアップの作成、ローカルシリーズの閲覧を行うために、すべてのファイルへのアクセス権限を必要とします。 \n\n次の画面で「全ファイルの管理権を付与」を有効にしてください。</string>
     <string name="all_files_permission_required">「すべてのファイルへのアクセス」権限が必要です</string>
     <string name="filter_groups">スキャンレーターグループをフィルタリング</string>
     <string name="cannot_remove_tracking_while_offline">オフライン中は %1$s からトラッカーを削除できません</string>
@@ -828,7 +828,7 @@
     <string name="ext_installer_shizuku_unavailable_dialog">Shizuku を拡張機能インストーラーとして使用するには、Shizuku をインストールして起動してください。</string>
     <string name="show_outline_around_covers">表紙に輪郭を表示</string>
     <string name="every_3_days">3 日ごと</string>
-    <string name="download_queue_size_warning">警告: 大量の一括ダウンロードにより、ソースは遅くなったり、Tachiyomiを接続禁止したりする恐れがあります。詳しくはタップでご覧ください。</string>
+    <string name="download_queue_size_warning">警告: 大量の一括ダウンロードにより、ソースは遅くなったり、Grayghostを接続禁止したりする恐れがあります。詳しくはタップでご覧ください。</string>
     <string name="save_chapters_as_cbz">CBZ アーカイブとして保存</string>
     <string name="lime_time">石灰の世代</string>
     <string name="publishing_finished">完結済み</string>
@@ -1028,7 +1028,7 @@
     <string name="extension_must_reinstall">更新するには、一度アンインストールしてから再インストールしてください。</string>
     <string name="ext_revoke_trust">不明な拡張機能の信頼を取り消す</string>
     <string name="open_source_repo">ソースリポジトリを開く</string>
-    <string name="action_add_repo_message">Tachiyomi に拡張機能ストアを追加します。これは拡張機能ストアのインデックスファイルの URL です</string>
+    <string name="action_add_repo_message">Grayghost に拡張機能ストアを追加します。これは拡張機能ストアのインデックスファイルの URL です</string>
     <plurals name="num_repos">
         <item quantity="other">%d 件の拡張機能ストア</item>
     </plurals>

@@ -130,6 +130,18 @@ class PagerViewerAdapter(
     override fun getCount(): Int = joinedItems.size
 
     /**
+     * Frees the image of a page that's no longer near the one being read. Otherwise they pile up
+     * until they're garbage collected, quickly so when dragging the page slider.
+     */
+    override fun destroyView(
+        container: ViewGroup,
+        position: Int,
+        view: View,
+    ) {
+        (view as? PagerPageHolder)?.recycle()
+    }
+
+    /**
      * Creates a new view for the item at the given [position].
      */
     override fun createView(
@@ -389,6 +401,10 @@ class PagerViewerAdapter(
                             (readerPage.firstHalf == !useSecondPage || readerPage.firstHalf == null)
                     )
             }
+        if (newPage is ChapterTransition.Next && newPage.to == null && index == -1) {
+            // The next issue of a reading order was found in the meantime
+            index = joinedItems.indexOfFirst { (it.first as? ChapterTransition.Next)?.from == newPage.from }
+        }
         if (newPage is ChapterTransition && index == -1 && !forceTransition) {
             val newerPage =
                 if (newPage is ChapterTransition.Next) {

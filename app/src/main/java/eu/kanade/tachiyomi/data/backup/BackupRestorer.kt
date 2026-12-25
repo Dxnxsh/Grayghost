@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.data.backup.models.BackupCategory
 import eu.kanade.tachiyomi.data.backup.models.BackupHistory
 import eu.kanade.tachiyomi.data.backup.models.BackupManga
 import eu.kanade.tachiyomi.data.backup.models.BackupPreference
+import eu.kanade.tachiyomi.data.backup.models.BackupReadingOrders
 import eu.kanade.tachiyomi.data.backup.models.BackupSource
 import eu.kanade.tachiyomi.data.backup.models.BackupSourcePreferences
 import eu.kanade.tachiyomi.data.backup.models.BooleanPreferenceValue
@@ -26,6 +27,7 @@ import eu.kanade.tachiyomi.data.library.LibraryUpdateJob
 import eu.kanade.tachiyomi.data.preference.AndroidPreferenceStore
 import eu.kanade.tachiyomi.data.preference.PreferenceKeys
 import eu.kanade.tachiyomi.data.preference.PreferenceStore
+import eu.kanade.tachiyomi.data.readingorder.OrderStore
 import eu.kanade.tachiyomi.extension.ExtensionUpdateJob
 import eu.kanade.tachiyomi.extension.util.ExtensionInstaller
 import eu.kanade.tachiyomi.source.model.SChapter
@@ -99,12 +101,18 @@ class BackupRestorer(
         val restoreExtensionRepos = flags and BackupConst.RESTORE_EXTENSION_REPOS_MASK == BackupConst.RESTORE_EXTENSION_REPOS
         val restoreSourcePrefs = flags and BackupConst.RESTORE_SOURCE_PREFS_MASK == BackupConst.RESTORE_SOURCE_PREFS
 
+        val readingOrders =
+            backup.backupReadingOrders?.takeIf {
+                flags and BackupConst.RESTORE_READING_ORDERS_MASK == BackupConst.RESTORE_READING_ORDERS
+            }
+
         restoreAmount =
             (if (restoreLibrary) backup.backupManga.size else 0) +
             (if (restoreCategories) 1 else 0) +
             (if (restoreAppPrefs) 1 else 0) +
             (if (restoreExtensionRepos) 1 else 0) +
-            (if (restoreSourcePrefs) 1 else 0)
+            (if (restoreSourcePrefs) 1 else 0) +
+            (if (readingOrders != null) 1 else 0)
 
         // Restore categories
         if (restoreCategories && backup.backupCategories.isNotEmpty()) {
@@ -119,6 +127,7 @@ class BackupRestorer(
             if (restoreAppPrefs) restoreAppPreferences(backup.backupPreferences)
             if (restoreExtensionRepos) restoreExtensionRepoPreferences(backup.backupPreferences)
             if (restoreSourcePrefs) restoreSourcePreferences(backup.backupSourcePreferences)
+            if (readingOrders != null) restoreReadingOrders(readingOrders)
 
             if (restoreLibrary) {
                 val categoriesForManga = if (restoreCategories) backup.backupCategories else emptyList()
@@ -444,7 +453,10 @@ class BackupRestorer(
     }
 
     private fun restoreAppPreferences(preferences: List<BackupPreference>) {
-        val filtered = preferences.filter { it.key !in BackupConst.EXTENSION_REPO_PREFERENCE_KEYS }
+        val filtered =
+            preferences.filter {
+                it.key !in BackupConst.EXTENSION_REPO_PREFERENCE_KEYS && it.key !in BackupConst.FOLDER_PREFERENCE_KEYS
+            }
         restorePreferences(filtered, preferenceStore)
 
         ExtensionUpdateJob.setupTask(context)
@@ -471,6 +483,18 @@ class BackupRestorer(
 
         restoreProgress += 1
         showRestoreProgress(restoreProgress, restoreAmount, context.getString(R.string.source_settings))
+    }
+
+    private fun restoreReadingOrders(backup: BackupReadingOrders) {
+        val onError: (String) -> Unit = { errors.add(Date() to it) }
+        try {
+            OrderStore(context).merge(ReadingOrdersBackup.decode(backup, onError), onError)
+        } catch (e: Exception) {
+            onError("${context.getString(R.string.reading_orders)}: ${e.message}")
+        }
+
+        restoreProgress += 1
+        showRestoreProgress(restoreProgress, restoreAmount, context.getString(R.string.reading_orders))
     }
 
     private fun restorePreferences(

@@ -217,6 +217,11 @@ class MangaDetailsAdapter(
 
         fun showChapterFilter()
 
+        /** Tells which reading orders have this comic, or null when there is nothing to show */
+        fun readingOrderText(): String?
+
+        fun openReadingOrder()
+
         fun favoriteManga(longPress: Boolean)
 
         fun copyContentToClipboard(

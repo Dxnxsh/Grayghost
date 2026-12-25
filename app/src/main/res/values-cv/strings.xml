@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="manga">Манкӑ</string>
-    <string name="app_short_name" translatable="false">TachiJ2K</string>
-    <string name="app_name" translatable="false">TachiyomiJ2K</string>
+    <string name="app_short_name" translatable="false">Grayghost</string>
+    <string name="app_name" translatable="false">Grayghost</string>
     <string name="webtoon">Тетел кумӑкс</string>
     <string name="author">Авттӑр</string>
     <string name="unread">Вуламан</string>
@@ -264,7 +264,7 @@
     <string name="obsolete_extension_message">Ҫак хушмана урӑх кӗме май ҫук.</string>
     <string name="untrusted_extension_message">Ку хушмана шанчӑклӑ мар ӗнентерӳ хучӗпе алӑ пуснӑ тата ӑна пуҫарман.
 \n
-\nСийенлӗ хушма Tachiyomi-ри упранакан кирек мӗнле шут пӗлӗмӗсене шута илме йе хӑй ирӗклӗ йума пурнӑҫлама пултарать.
+\nСийенлӗ хушма Grayghost-ри упранакан кирек мӗнле шут пӗлӗмӗсене шута илме йе хӑй ирӗклӗ йума пурнӑҫлама пултарать.
 \n
 \nҪак ӗнентерӳ хутне шаннипе есӗ ҫав теветкеле йышӑнатӑн.</string>
     <string name="untrusted_extension">Шанчӑклӑ мар хушма</string>
@@ -426,7 +426,7 @@
     <string name="log_out">Тух</string>
     <string name="log_out_from_">“%1$s тухмалла-и\?</string>
     <string name="hide_notification_content">Систерӳсенче мӗн ҫырнине пытарни</string>
-    <string name="webview_is_required">Tachiyomi валли WebView кирлӗ</string>
+    <string name="webview_is_required">Grayghost валли WebView кирлӗ</string>
     <string name="include_">Ҫут: %s</string>
     <string name="reading_mode">Вулав тытӑмӗ</string>
     <string name="actions">Тӑвӑмсем</string>

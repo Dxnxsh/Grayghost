@@ -432,7 +432,7 @@
     <string name="disabled">बंद करें</string>
     <string name="show_in_sources_and_extensions">स्रोतों और एक्सटेंशन सूचियों में दिखाएं</string>
     <string name="log_out_from_">%1$s से लॉगआउट करें\?</string>
-    <string name="webview_is_required">WebView के लिए आवश्यक है Tachiyomi</string>
+    <string name="webview_is_required">WebView के लिए आवश्यक है Grayghost</string>
     <string name="include_">शामिल करें: %s</string>
     <string name="channel_errors">त्रुटियाँ</string>
     <string name="update_all">सभी अद्यतन करें</string>
@@ -446,7 +446,7 @@
     <string name="comic">कॉमिक</string>
     <string name="new_chapters">नए अध्याय</string>
     <string name="all_files_permission_required">फाइल की अनुमति चाहिए</string>
-    <string name="external_storage_permission_notice">TachiyomiJ2K को अध्याय डाउनलोड करने, स्वचालित बैकअप बनाने और स्थानीय श्रृंखला पढ़ने के लिए एंड्रॉइड 11 में सभी फ़ाइलों तक पहुंच की आवश्यकता होती है।
+    <string name="external_storage_permission_notice">Grayghost को अध्याय डाउनलोड करने, स्वचालित बैकअप बनाने और स्थानीय श्रृंखला पढ़ने के लिए एंड्रॉइड 11 में सभी फ़ाइलों तक पहुंच की आवश्यकता होती है।
 \n
 \nअगली स्क्रीन पर, \"सभी फ़ाइलों को एक्सेस करने के लिए पहुंच की अनुमति दें\" सक्षम करें।</string>
     <string name="manhwa">मानह्वा</string>

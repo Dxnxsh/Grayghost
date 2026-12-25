@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">TachiyomiJ2K</string>
-    <string name="app_short_name" translatable="false">TachiJ2K</string>
+    <string name="app_name" translatable="false">Grayghost</string>
+    <string name="app_short_name" translatable="false">Grayghost</string>
     <!--Models-->
     <!-- Manga Type -->
     <string name="manga">Mangás</string>
@@ -193,7 +193,7 @@
     <string name="untrusted_extension">Extensão não confiável</string>
     <string name="untrusted_extension_message">Esta extensão foi assinada com um certificado não confiável e não foi ativada.
 \n
-\nUma extensão maliciosa poderia ler quaisquer credenciais de login armazenadas no Tachiyomi ou executar códigos arbitrários.
+\nUma extensão maliciosa poderia ler quaisquer credenciais de login armazenadas no Grayghost ou executar códigos arbitrários.
 \n
 \nAo confiar neste certificado, você estará aceitando estes riscos.</string>
     <string name="obsolete_extension_message">Esta extensão não está mais disponível.</string>
@@ -718,7 +718,7 @@
     <string name="beta">BETA</string>
     <string name="added_to_">Adicionado em %1$s</string>
     <string name="add_to_">Adicionar em %1$s</string>
-    <string name="webview_is_required">A WebView é necessária para o Tachiyomi</string>
+    <string name="webview_is_required">A WebView é necessária para o Grayghost</string>
     <string name="couldnt_download_low_space">Não é possível baixar capítulos devido ao pouco espaço em disco</string>
     <string name="whats_new_this_release">O que há de novo neste lançamento</string>
     <string name="disabled">Desativado</string>
@@ -811,7 +811,7 @@
     <string name="mark_range_as_read">Marcar um intervalo de capítulos como lido</string>
     <string name="cancel_all_for_series">Cancelar todos para esta série</string>
     <string name="app_shortcuts">Atalhos do app</string>
-    <string name="external_storage_permission_notice">TachiyomiJ2K requer acesso total ao armazenamento do Android 11 para baixar capítulos, criar backups automáticos e ler mangás locais.
+    <string name="external_storage_permission_notice">Grayghost requer acesso total ao armazenamento do Android 11 para baixar capítulos, criar backups automáticos e ler mangás locais.
 \n
 \nNa próxima tela ative \"Permitir acesso de gerenciamento de todos arquivos.\"</string>
     <string name="dark_theme">Tema escuro</string>
@@ -827,7 +827,7 @@
     <string name="global_updates">Atualizações globais</string>
     <string name="open_random_series">Abrir uma série aleatória</string>
     <string name="show_number_of_items">Mostrar o número de itens</string>
-    <string name="external_storage_download_notice">TachiyomiJ2K requer o acesso a todos os arquivos para baixar os capítulos. Toque aqui, então habilite \"Permitir o acesso para gerenciar todos os arquivos\"</string>
+    <string name="external_storage_download_notice">Grayghost requer o acesso a todos os arquivos para baixar os capítulos. Toque aqui, então habilite \"Permitir o acesso para gerenciar todos os arquivos\"</string>
     <string name="all_files_permission_required">Permissão para acessar arquivos</string>
     <string name="restore_miui_warning">Backup/restauração pode não funcionar adequadamente se a Otimização MIUI estiver desabilitada.</string>
     <string name="set_as_default">Definir como padrão</string>
@@ -925,7 +925,7 @@
     <string name="show_outline_around_covers">Mostrar contorno ao redor da capa</string>
     <string name="ext_installer_shizuku_stopped">O Shizuku não está em execução</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Instale e inicie o Shizuku para utilizá-lo como o instalador de extensões.</string>
-    <string name="download_queue_size_warning">Aviso: grandes downloads em massa podem levar as fontes a ficarem lentas e/ou começarem a bloquear o Tachiyomi. Toque para saber mais.</string>
+    <string name="download_queue_size_warning">Aviso: grandes downloads em massa podem levar as fontes a ficarem lentas e/ou começarem a bloquear o Grayghost. Toque para saber mais.</string>
     <string name="every_3_days">A cada 3 dias</string>
     <string name="save_chapters_as_cbz">Salvar como arquivo CBZ</string>
     <string name="scanlators">Scanlators</string>

@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.reader.model
 
 import eu.kanade.tachiyomi.data.database.models.Chapter
+import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.ui.reader.loader.PageLoader
 import kotlinx.coroutines.flow.MutableStateFlow
 import timber.log.Timber
@@ -21,6 +22,9 @@ data class ReaderChapter(
     var pageLoader: PageLoader? = null
 
     var requestedPage: Int = 0
+
+    /** Set while a reading order is being read, as its chapters are of different comics */
+    var listed: ListedIssue? = null
 
     private var references = 0
 
@@ -53,4 +57,16 @@ data class ReaderChapter(
             val pages: List<ReaderPage>,
         ) : State()
     }
+}
+
+/** What a chapter is called in a reading order, and the comic it is from */
+class ListedIssue(
+    val title: String,
+    val manga: Manga,
+) {
+    /** The issue after this one when its comic still has to be found, so that it isn't the last one */
+    var waitingFor: String? = null
+
+    /** Why [waitingFor] could not be found */
+    var problem: String? = null
 }

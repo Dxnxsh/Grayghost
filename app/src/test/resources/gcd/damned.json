@@ -1,0 +1,62 @@
+{
+"count": 4,
+"next": null,
+"results": [
+{
+"id": 129789,
+"name": "Batman: Damned",
+"year_began": 2018,
+"country": "us",
+"language": "en",
+"publisher": {
+"id": 54,
+"name": "DC"
+},
+"publication_type": "magazine",
+"binding": "squarebound",
+"issue_count": 3
+},
+{
+"id": 150021,
+"name": "Batman: Damned",
+"year_began": 2019,
+"country": "us",
+"language": "en",
+"publisher": {
+"id": 54,
+"name": "DC"
+},
+"publication_type": "book",
+"binding": "hardcover with dustjacket",
+"issue_count": 1
+},
+{
+"id": 173723,
+"name": "Batman: Damned",
+"year_began": 2021,
+"country": "us",
+"language": "en",
+"publisher": {
+"id": 54,
+"name": "DC"
+},
+"publication_type": "book",
+"binding": "trade paperback",
+"issue_count": 1
+},
+{
+"id": 150269,
+"name": "Batman: Damned - Barnes & Noble Exclusive Edition",
+"year_began": 2019,
+"country": "us",
+"language": "en",
+"publisher": {
+"id": 54,
+"name": "DC"
+},
+"publication_type": "book",
+"binding": "Hardcover with Dustjacket",
+"issue_count": 1
+}
+]
+}

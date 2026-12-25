@@ -676,7 +676,7 @@
     <string name="pages_">%1$s页</string>
     <string name="remove_crop">移除裁剪</string>
     <string name="clear_filters">清除筛选</string>
-    <string name="webview_is_required">Tachiyomi需要WebView才能运行</string>
+    <string name="webview_is_required">Grayghost需要WebView才能运行</string>
     <string name="disabled">关闭</string>
     <string name="doh">DNS over HTTPS</string>
     <string name="pauses_reading_history">暂停阅读历史记录</string>
@@ -753,8 +753,8 @@
     <string name="global_updates">全局更新</string>
     <string name="open_random_series">随机打开漫画</string>
     <string name="show_number_of_items">显示项目数</string>
-    <string name="external_storage_download_notice">TachiyomiJ2K需要访问所有文件才能下载章节。点按此处，然后启用“允许访问管理所有文件”</string>
-    <string name="external_storage_permission_notice">TachiyomiJ2K 在 Android 11 下需要授权访问所有文件才能进行下载章节、创建自动备份和阅读本地漫画。
+    <string name="external_storage_download_notice">Grayghost需要访问所有文件才能下载章节。点按此处，然后启用“允许访问管理所有文件”</string>
+    <string name="external_storage_permission_notice">Grayghost 在 Android 11 下需要授权访问所有文件才能进行下载章节、创建自动备份和阅读本地漫画。
 \n
 \n在接下来出现的画面中，请启用“允许访问管理所有文件。”</string>
     <string name="all_files_permission_required">需要文件权限</string>
@@ -839,7 +839,7 @@
     <string name="ext_installer_shizuku_unavailable_dialog">安装并启动 Shizuku 后才能设置 Shizuku 为插件安装程序。</string>
     <string name="lime_time">石灰时代</string>
     <string name="every_3_days">每3天</string>
-    <string name="download_queue_size_warning">警告：批量下载可能导致图源变慢，甚至会使得它们屏蔽 Tachiyomi。点击了解详情。</string>
+    <string name="download_queue_size_warning">警告：批量下载可能导致图源变慢，甚至会使得它们屏蔽 Grayghost。点击了解详情。</string>
     <string name="save_chapters_as_cbz">保存为CBZ存档</string>
     <string name="update_tracking_scoring_type">更新%1$s的评分类型</string>
     <string name="scoring_type_updated">已更新评分类型</string>
@@ -1018,7 +1018,7 @@
     <plurals name="num_repos">
         <item quantity="other">%d 个仓库</item>
     </plurals>
-    <string name="action_add_repo_message">在 Tachiyomi 中添加仓库，输入的网址结尾应为“index.min.json”</string>
+    <string name="action_add_repo_message">在 Grayghost 中添加仓库，输入的网址结尾应为“index.min.json”</string>
     <string name="invalid_repo_name">仓库网址无效</string>
     <string name="delete_repo_confirmation">确定要删除仓库“%s”吗？</string>
     <string name="error_repo_exists">此仓库网址已存在！</string>

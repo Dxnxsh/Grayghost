@@ -17,6 +17,7 @@ import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.databinding.ReaderTransitionViewBinding
 import eu.kanade.tachiyomi.ui.reader.model.ChapterTransition
+import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.util.chapter.ChapterUtil.Companion.preferredChapterName
 import eu.kanade.tachiyomi.util.system.contextCompatDrawable
 import eu.kanade.tachiyomi.util.system.dpToPx
@@ -65,18 +66,18 @@ class ReaderTransitionView
             binding.lowerText.isVisible = prevChapter != null
             if (prevChapter != null) {
                 binding.upperText.textAlignment = TEXT_ALIGNMENT_TEXT_START
-                val isPrevDownloaded = downloadManager.isChapterDownloaded(prevChapter.chapter, manga)
-                val isCurrentDownloaded = downloadManager.isChapterDownloaded(transition.from.chapter, manga)
+                val isPrevDownloaded = downloadManager.isChapterDownloaded(prevChapter, manga)
+                val isCurrentDownloaded = downloadManager.isChapterDownloaded(transition.from, manga)
                 binding.upperText.text =
                     buildSpannedString {
                         bold { append(context.getString(R.string.previous_title)) }
-                        append("\n${prevChapter.chapter.preferredChapterName(context, manga, preferences)}")
+                        append("\n${nameOf(prevChapter, manga)}")
                         if (isPrevDownloaded != isCurrentDownloaded) addDLImageSpan(isPrevDownloaded)
                     }
                 binding.lowerText.text =
                     buildSpannedString {
                         bold { append(context.getString(R.string.current_chapter)) }
-                        val name = transition.from.chapter.preferredChapterName(context, manga, preferences)
+                        val name = nameOf(transition.from, manga)
                         append("\n$name")
                     }
             } else {
@@ -98,25 +99,41 @@ class ReaderTransitionView
             binding.lowerText.isVisible = nextChapter != null
             if (nextChapter != null) {
                 binding.upperText.textAlignment = TEXT_ALIGNMENT_TEXT_START
-                val isCurrentDownloaded = downloadManager.isChapterDownloaded(transition.from.chapter, manga)
-                val isNextDownloaded = downloadManager.isChapterDownloaded(nextChapter.chapter, manga)
+                val isCurrentDownloaded = downloadManager.isChapterDownloaded(transition.from, manga)
+                val isNextDownloaded = downloadManager.isChapterDownloaded(nextChapter, manga)
                 binding.upperText.text =
                     buildSpannedString {
                         bold { append(context.getString(R.string.finished_chapter)) }
-                        val name = transition.from.chapter.preferredChapterName(context, manga, preferences)
+                        val name = nameOf(transition.from, manga)
                         append("\n$name")
                     }
                 binding.lowerText.text =
                     buildSpannedString {
                         bold { append(context.getString(R.string.next_title)) }
-                        append("\n${nextChapter.chapter.preferredChapterName(context, manga, preferences)}")
+                        append("\n${nameOf(nextChapter, manga)}")
                         if (isNextDownloaded != isCurrentDownloaded) addDLImageSpan(isNextDownloaded)
                     }
             } else {
                 binding.upperText.textAlignment = TEXT_ALIGNMENT_CENTER
-                binding.upperText.text = context.getString(R.string.theres_no_next_chapter)
+                val (waitingFor, problem) = transition.shown ?: (null to null)
+                binding.upperText.text =
+                    when {
+                        waitingFor == null -> context.getString(R.string.theres_no_next_chapter)
+                        problem == null -> context.getString(R.string.order_getting_next, waitingFor)
+                        else -> context.getString(R.string.order_not_next, waitingFor) + "\n\n" + problem
+                    }
             }
         }
+
+        private fun nameOf(
+            chapter: ReaderChapter,
+            manga: Manga,
+        ): String = chapter.listed?.title ?: chapter.chapter.preferredChapterName(context, manga, preferences)
+
+        private fun DownloadManager.isChapterDownloaded(
+            chapter: ReaderChapter,
+            manga: Manga,
+        ): Boolean = isChapterDownloaded(chapter.chapter, chapter.listed?.manga ?: manga)
 
         private fun SpannableStringBuilder.addDLImageSpan(isDownloaded: Boolean) {
             val icon =

@@ -257,6 +257,9 @@ class ReaderActivity : BaseActivity<ReaderActivityBinding>() {
         }
 
     companion object {
+        /** Id of the reading order to go on in after the chapter */
+        const val READING_ORDER = "reading_order"
+
         const val SHIFT_DOUBLE_PAGES = "shiftingDoublePages"
         const val SHIFTED_PAGE_INDEX = "shiftedPageIndex"
         const val SHIFTED_CHAP_INDEX = "shiftedChapterIndex"
@@ -385,7 +388,7 @@ class ReaderActivity : BaseActivity<ReaderActivityBinding>() {
                     return
                 }
                 lifecycleScope.launchNonCancellable {
-                    val initResult = viewModel.init(manga, chapter)
+                    val initResult = viewModel.init(manga, chapter, intent.extras?.getString(READING_ORDER))
                     if (!initResult.getOrDefault(false)) {
                         val exception = initResult.exceptionOrNull() ?: IllegalStateException("Unknown err")
                         withUIContext {
@@ -1416,6 +1419,12 @@ class ReaderActivity : BaseActivity<ReaderActivityBinding>() {
                     binding.readerNav.leftProgress.isVisible = true
                 }
                 loadChapter(adjChapter)
+            } else if (getNextChapter && viewModel.nextIssueTitle != null) {
+                toast(getString(R.string.order_getting, viewModel.nextIssueTitle))
+                val current = viewModel.getCurrentChapter()
+                viewModel.findNextIssue()?.join()
+                // Unless the user went elsewhere in the meantime
+                if (viewModel.getCurrentChapter() == current) viewModel.adjacentChapter(true)?.let { loadChapter(it) }
             } else {
                 toast(
                     if (getNextChapter) {
@@ -1586,6 +1595,9 @@ class ReaderActivity : BaseActivity<ReaderActivityBinding>() {
         menuTemporarilyVisible = false
     }
 
+    /** The mode [viewer] was made for */
+    private var shownReadingMode = -1
+
     /**
      * Called from the view model when a manga is ready. Used to instantiate the appropriate viewer
      * and the binding.toolbar title.
@@ -1594,6 +1606,15 @@ class ReaderActivity : BaseActivity<ReaderActivityBinding>() {
         val prevViewer = viewer
         val noDefault = manga.viewer_flags == -1
         val mangaViewer = viewModel.getMangaReadingMode()
+        if (viewModel.isReadingOrder && prevViewer != null && mangaViewer == shownReadingMode) {
+            // The next comic of a reading order goes on in the same viewer
+            setOrientation(viewModel.getMangaOrientationType())
+            supportActionBar?.title = manga.title
+            SecureActivityDelegate.setSecure(this, manga.source)
+            invalidateOptionsMenu()
+            return
+        }
+        shownReadingMode = mangaViewer
         val newViewer =
             when (mangaViewer) {
                 ReadingModeType.LEFT_TO_RIGHT.flagValue -> L2RPagerViewer(this)
@@ -1696,6 +1717,11 @@ class ReaderActivity : BaseActivity<ReaderActivityBinding>() {
             )
         binding.chaptersSheet.readingMode.setIconResource(viewerMode.iconRes)
         startPostponedEnterTransition()
+        // The new viewer is still empty, and may have been made after the chapters came in
+        if (viewModel.isReadingOrder && prevViewer != null) {
+            viewModel.state.value.viewerChapters
+                ?.let(::setChapters)
+        }
     }
 
     override fun onPause() {
@@ -1805,14 +1831,16 @@ class ReaderActivity : BaseActivity<ReaderActivityBinding>() {
             textView.setHorizontallyScrolling(true)
         }
 
-        if (viewerChapters.nextChapter == null && viewerChapters.prevChapter == null) {
+        // In a reading order the next one may still have to be looked up
+        val hasNext = viewerChapters.nextChapter != null || viewModel.nextIssueTitle != null
+        if (!hasNext && viewerChapters.prevChapter == null) {
             binding.readerNav.startCell.isVisible = false
             binding.readerNav.endCell.isVisible = false
         } else if (viewer is R2LPagerViewer && !binding.readerNav.pageSeekbar.isVertical) {
-            binding.readerNav.leftChapter.alpha = if (viewerChapters.nextChapter != null) 1f else 0.5f
+            binding.readerNav.leftChapter.alpha = if (hasNext) 1f else 0.5f
             binding.readerNav.rightChapter.alpha = if (viewerChapters.prevChapter != null) 1f else 0.5f
         } else {
-            binding.readerNav.rightChapter.alpha = if (viewerChapters.nextChapter != null) 1f else 0.5f
+            binding.readerNav.rightChapter.alpha = if (hasNext) 1f else 0.5f
             binding.readerNav.leftChapter.alpha = if (viewerChapters.prevChapter != null) 1f else 0.5f
         }
         if (didTransitionFromChapter) {

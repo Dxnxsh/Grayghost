@@ -18,6 +18,8 @@ import eu.kanade.tachiyomi.data.backup.BackupConst.BACKUP_HISTORY
 import eu.kanade.tachiyomi.data.backup.BackupConst.BACKUP_HISTORY_MASK
 import eu.kanade.tachiyomi.data.backup.BackupConst.BACKUP_PRIVATE_PREFS
 import eu.kanade.tachiyomi.data.backup.BackupConst.BACKUP_PRIVATE_PREFS_MASK
+import eu.kanade.tachiyomi.data.backup.BackupConst.BACKUP_READING_ORDERS
+import eu.kanade.tachiyomi.data.backup.BackupConst.BACKUP_READING_ORDERS_MASK
 import eu.kanade.tachiyomi.data.backup.BackupConst.BACKUP_READ_MANGA
 import eu.kanade.tachiyomi.data.backup.BackupConst.BACKUP_READ_MANGA_MASK
 import eu.kanade.tachiyomi.data.backup.BackupConst.BACKUP_SOURCE_PREFS
@@ -45,6 +47,7 @@ import eu.kanade.tachiyomi.data.library.CustomMangaManager
 import eu.kanade.tachiyomi.data.preference.Preference
 import eu.kanade.tachiyomi.data.preference.PreferenceStore
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
+import eu.kanade.tachiyomi.data.readingorder.OrderStore
 import eu.kanade.tachiyomi.source.ConfigurableSource
 import eu.kanade.tachiyomi.source.SourceManager
 import eu.kanade.tachiyomi.source.preferenceKey
@@ -82,6 +85,8 @@ class BackupCreator(
     ): String {
         // Create root object
         var backup: Backup? = null
+        val readingOrders =
+            if (flags and BACKUP_READING_ORDERS_MASK == BACKUP_READING_ORDERS) OrderStore(context).getData() else null
 
         db.inTransaction {
             val databaseManga =
@@ -89,7 +94,13 @@ class BackupCreator(
                     if (flags and BACKUP_READ_MANGA_MASK == BACKUP_READ_MANGA) {
                         db.getReadNotInLibraryMangas().executeAsBlocking()
                     } else {
-                        emptyList()
+                        // How far a reading order was read is known by the comics in it
+                        val comics = readingOrders?.comicUrls().orEmpty()
+                        if (comics.isEmpty()) {
+                            emptyList()
+                        } else {
+                            db.getReadNotInLibraryMangas().executeAsBlocking().filter { it.url in comics }
+                        }
                     }
 
             backup =
@@ -100,6 +111,7 @@ class BackupCreator(
                     backupExtensionInfo(databaseManga),
                     backupAppPreferences(flags) + backupExtensionRepoPreferences(flags),
                     backupSourcePreferences(flags),
+                    readingOrders?.let(ReadingOrdersBackup::encode),
                 )
         }
 

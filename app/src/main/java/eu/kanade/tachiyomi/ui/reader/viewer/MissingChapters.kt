@@ -34,6 +34,8 @@ fun hasMissingChapters(
     lowerReaderChapter: ReaderChapter?,
 ): Boolean {
     if (higherReaderChapter == null || lowerReaderChapter == null) return false
+    // A reading order goes from one comic to another
+    if (higherReaderChapter.listed != null) return false
     return hasMissingChapters(higherReaderChapter.chapter, lowerReaderChapter.chapter)
 }
 
@@ -61,7 +63,7 @@ fun calculateChapterDifference(
     higherReaderChapter: ReaderChapter?,
     lowerReaderChapter: ReaderChapter?,
 ): Float {
-    if (higherReaderChapter == null || lowerReaderChapter == null) return 0f
+    if (higherReaderChapter == null || lowerReaderChapter == null || higherReaderChapter.listed != null) return 0f
     return calculateChapterDifference(higherReaderChapter.chapter, lowerReaderChapter.chapter)
 }
 

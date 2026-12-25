@@ -18,6 +18,7 @@ import eu.kanade.tachiyomi.data.preference.plusAssign
 import eu.kanade.tachiyomi.data.track.TrackManager
 import eu.kanade.tachiyomi.source.LocalSource
 import eu.kanade.tachiyomi.source.SourceManager
+import eu.kanade.tachiyomi.source.icon
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.base.presenter.BaseCoroutinePresenter
@@ -32,6 +33,7 @@ import eu.kanade.tachiyomi.ui.library.filter.FilterBottomSheet
 import eu.kanade.tachiyomi.ui.library.filter.FilterBottomSheet.Companion.STATE_EXCLUDE
 import eu.kanade.tachiyomi.ui.library.filter.FilterBottomSheet.Companion.STATE_IGNORE
 import eu.kanade.tachiyomi.ui.library.filter.FilterBottomSheet.Companion.STATE_INCLUDE
+import eu.kanade.tachiyomi.ui.library.filter.SourceFilter
 import eu.kanade.tachiyomi.ui.recents.RecentsPresenter
 import eu.kanade.tachiyomi.util.chapter.ChapterFilter
 import eu.kanade.tachiyomi.util.chapter.ChapterSort
@@ -151,6 +153,14 @@ class LibraryPresenter(
                 .also { availableSeriesTypesCache = it }
 
     private var hiddenLibraryItems: List<LibraryItem> = emptyList()
+
+    /** How many entries of the library come from each source. */
+    val librarySourceCounts: Map<Long, Int>
+        get() =
+            (allLibraryItems + hiddenLibraryItems)
+                .filterNot { it.manga.isBlank() || it.manga.isHidden() }
+                .groupingBy { it.manga.source }
+                .eachCount()
     var forceShowAllCategories = false
     val showAllCategories
         get() = forceShowAllCategories || preferences.showAllCategories().get()
@@ -173,7 +183,16 @@ class LibraryPresenter(
 
             val filterMangaType = preferences.filterMangaType().get()
 
-            !(filterDownloaded == 0 && filterUnread == 0 && filterCompleted == 0 && filterTracked == 0 && filterMangaType == 0)
+            val filterSource = preferences.filterSource().get()
+
+            !(
+                filterDownloaded == 0 &&
+                    filterUnread == 0 &&
+                    filterCompleted == 0 &&
+                    filterTracked == 0 &&
+                    filterMangaType == 0 &&
+                    filterSource.isEmpty()
+            )
         }
 
     /** Save the current list to speed up loading later */
@@ -271,9 +290,11 @@ class LibraryPresenter(
                 setDownloadCount(library)
                 setUnreadBadge(library)
                 setSourceLanguage(library)
+                setSourceIcon(library)
                 setDownloadCount(hiddenItems)
                 setUnreadBadge(hiddenItems)
                 setSourceLanguage(hiddenItems)
+                setSourceIcon(hiddenItems)
                 allLibraryItems = library
                 hiddenLibraryItems = hiddenItems
                 var mangaMap = library
@@ -379,6 +400,8 @@ class LibraryPresenter(
 
         val filterMangaType = preferences.filterMangaType().get()
 
+        val filterSource = SourceFilter(preferences.filterSource().get(), librarySourceCounts)
+
         val filterBookmarked = preferences.filterBookmarked().get()
 
         val showEmptyCategoriesWhileFiltering = preferences.showEmptyCategoriesWhileFiltering().get()
@@ -387,7 +410,14 @@ class LibraryPresenter(
 
         val filtersOff =
             view?.isSubClass != true &&
-                (filterDownloaded == 0 && filterUnread == 0 && filterCompleted == 0 && filterTracked == 0 && filterMangaType == 0)
+                (
+                    filterDownloaded == 0 &&
+                        filterUnread == 0 &&
+                        filterCompleted == 0 &&
+                        filterTracked == 0 &&
+                        filterMangaType == 0 &&
+                        filterSource.isOff
+                )
         hasActiveFilters = !filtersOff
         val missingCategorySet = categories.mapNotNull { it.id }.toMutableSet()
         val filteredItems =
@@ -408,6 +438,7 @@ class LibraryPresenter(
                                     filterCompleted,
                                     filterTracked,
                                     filterMangaType,
+                                    filterSource,
                                     filterBookmarked,
                                     filterTrackers,
                                 )
@@ -429,6 +460,7 @@ class LibraryPresenter(
                             filterCompleted,
                             filterTracked,
                             filterMangaType,
+                            filterSource,
                             filterBookmarked,
                             filterTrackers,
                         )
@@ -452,6 +484,7 @@ class LibraryPresenter(
         filterCompleted: Int,
         filterTracked: Int,
         filterMangaType: Int,
+        filterSource: SourceFilter,
         filterBookmarked: Int,
         filterTrackers: String,
     ): Boolean {
@@ -468,6 +501,8 @@ class LibraryPresenter(
 
         if (filterBookmarked == STATE_INCLUDE && item.manga.bookmarkCount == 0) return false
         if (filterBookmarked == STATE_EXCLUDE && item.manga.bookmarkCount > 0) return false
+
+        if (!filterSource.matches(item.manga.source)) return false
 
         if (filterMangaType > 0) {
             if (if (filterMangaType == Manga.TYPE_MANHWA) {
@@ -640,6 +675,13 @@ class LibraryPresenter(
         val showLanguageBadges = preferences.languageBadge().get()
         for (item in itemList) {
             item.sourceLanguage = if (showLanguageBadges) getLanguage(item.manga) else null
+        }
+    }
+
+    private fun setSourceIcon(itemList: List<LibraryItem>) {
+        val showSourceIcons = preferences.sourceBadge().get()
+        for (item in itemList) {
+            item.sourceIcon = if (showSourceIcons) sourceManager.get(item.manga.source)?.icon() else null
         }
     }
 
@@ -1194,6 +1236,11 @@ class LibraryPresenter(
     /** Requests the library to have language badges changed. */
     fun requestLanguageBadgesUpdate() {
         requestBadgeUpdate { setSourceLanguage(it) }
+    }
+
+    /** Requests the library to have source icons changed. */
+    fun requestSourceBadgesUpdate() {
+        requestBadgeUpdate { setSourceIcon(it) }
     }
 
     /** Requests the library to be sorted. */

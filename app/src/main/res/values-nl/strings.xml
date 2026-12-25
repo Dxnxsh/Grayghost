@@ -222,7 +222,7 @@
     <string name="untrusted_extension">Niet vertrouwde extensie</string>
     <string name="untrusted_extension_message">Deze extensie is door een niet vertrouwd certificaat ondertekend en is niet geactiveerd.
 \n
-\nEen kwaadaardige extensie zou alle log-in gegevens kunnen uitlezen in Tachiyomi of arbitraire code uit kunnen voeren.
+\nEen kwaadaardige extensie zou alle log-in gegevens kunnen uitlezen in Grayghost of arbitraire code uit kunnen voeren.
 \n
 \nDoor dit certificaat te vertrouwen accepteer je deze risico\'s.</string>
     <string name="version_">Versie: %1$s</string>
@@ -693,7 +693,7 @@
     <string name="label_global_search">Globaal zoeken</string>
     <string name="search_">%1$s zoeken</string>
     <string name="clear_filters">Filters wissen</string>
-    <string name="webview_is_required">WebView is vereist voor Tachiyomi</string>
+    <string name="webview_is_required">WebView is vereist voor Grayghost</string>
     <string name="automatic_removal">Automatische verwijdering</string>
     <string name="couldnt_download_low_space">Kon hoofdstukken niet downloaden omdat er te weinig opslagruimte is</string>
     <string name="disabled">Uitgeschakeld</string>
@@ -748,7 +748,7 @@
     <string name="mark_range_as_read">Markeer een reeks hoofstukken als gelezen</string>
     <string name="cancel_all_for_series">Alles annuleren voor deze serie</string>
     <string name="app_shortcuts">App-snelkoppelingen</string>
-    <string name="external_storage_permission_notice">TachiyomiJ2K heeft toegang nodig tot alle bestanden in Android 11 om hoofdstukken te downloaden, automatische backups aan te maken, en lokale series te lezen.
+    <string name="external_storage_permission_notice">Grayghost heeft toegang nodig tot alle bestanden in Android 11 om hoofdstukken te downloaden, automatische backups aan te maken, en lokale series te lezen.
 \n
 \nOp het volgende scherm, schakel \"Toegang verlenen om alle bestanden te beheren\" in.</string>
     <string name="orientation">Oriëntatie</string>
@@ -788,7 +788,7 @@
     <string name="by_chapter_number">Op hoofdstuknummer</string>
     <string name="by_source_order">Op volgorde van de bron</string>
     <string name="not_bookmarked">Geen bladwijzer</string>
-    <string name="external_storage_download_notice">TachiyomiJ2K heeft toegang nodig tot alle bestanden om hoofdstukken te downloaden. Tik hier, en zet dan \"Toegang verlenen om alle bestanden te beheren.\" aan.</string>
+    <string name="external_storage_download_notice">Grayghost heeft toegang nodig tot alle bestanden om hoofdstukken te downloaden. Tik hier, en zet dan \"Toegang verlenen om alle bestanden te beheren.\" aan.</string>
     <string name="all_files_permission_required">Bestandsrechten vereist</string>
     <string name="restore_miui_warning">Backup/herstellen werkt waarschijnlijk niet goed als de MIUI Optimalisatie is uitgeschakeld.</string>
     <string name="over_wifi_only">Alleen via Wi-Fi</string>
@@ -860,7 +860,7 @@
     <string name="theme_buttons_based_on_cover">Themaknoppen gebaseerd op de omslag</string>
     <string name="ext_installer_shizuku_stopped">Shizuku wordt niet uitgevoerd</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Installeer en start Shizuku om deze als extensie-installatieprogramma te gebruiken.</string>
-    <string name="download_queue_size_warning">Waarschuwing: grote bulk downloads kunnen leiden tot trager werkende bronnen en/of Tachiyomi blokkeren</string>
+    <string name="download_queue_size_warning">Waarschuwing: grote bulk downloads kunnen leiden tot trager werkende bronnen en/of Grayghost blokkeren</string>
     <string name="every_3_days">Iedere 3 dagen</string>
     <string name="lime_time">Limoen Groen</string>
     <string name="save_chapters_as_cbz">Opslaan als CBZ archief</string>

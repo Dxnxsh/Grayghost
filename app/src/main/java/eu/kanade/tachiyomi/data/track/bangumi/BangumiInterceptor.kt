@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.data.track.bangumi
 
 import eu.kanade.tachiyomi.BuildConfig
+import eu.kanade.tachiyomi.data.updater.GITHUB_REPO
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
@@ -37,8 +38,8 @@ class BangumiInterceptor(
                 .newBuilder()
                 .header(
                     "User-Agent",
-                    "Tachiyomi J2K/${BuildConfig.VERSION_NAME} (${BuildConfig.APPLICATION_ID}) " +
-                        "(Android) (https://github.com/Jays2Kings/tachiyomiJ2K)",
+                    "Grayghost/${BuildConfig.VERSION_NAME} (${BuildConfig.APPLICATION_ID}) " +
+                        "(Android) (https://github.com/$GITHUB_REPO)",
                 ).header("Authorization", "Bearer ${currAuth.access_token}")
                 .build()
 

@@ -45,6 +45,7 @@ abstract class LibraryHolder(
             showTotal,
             item.sourceLanguage,
             this is LibraryGridHolder,
+            item.sourceIcon,
         )
     }
 

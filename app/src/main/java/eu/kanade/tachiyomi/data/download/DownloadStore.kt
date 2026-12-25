@@ -86,14 +86,14 @@ class DownloadStore(
         val downloads = mutableListOf<Download>()
         if (objs.isNotEmpty()) {
             val cachedManga = mutableMapOf<Long, Manga?>()
-            for ((mangaId, chapterId) in objs) {
+            for ((mangaId, chapterId, _, isReadAhead) in objs) {
                 val manga =
                     cachedManga.getOrPut(mangaId) {
                         db.getManga(mangaId).executeAsBlocking()
                     } ?: continue
                 val source = sourceManager.get(manga.source) as? HttpSource ?: continue
                 val chapter = db.getChapter(chapterId).executeAsBlocking() ?: continue
-                downloads.add(Download(source, manga, chapter))
+                downloads.add(Download(source, manga, chapter, isReadAhead))
             }
         }
 
@@ -108,7 +108,7 @@ class DownloadStore(
      * @param download the download to serialize.
      */
     private fun serialize(download: Download): String {
-        val obj = DownloadObject(download.manga.id!!, download.chapter.id!!, counter++)
+        val obj = DownloadObject(download.manga.id!!, download.chapter.id!!, counter++, download.isReadAhead)
         return json.encodeToString(obj)
     }
 
@@ -130,11 +130,13 @@ class DownloadStore(
      * @param mangaId the id of the manga.
      * @param chapterId the id of the chapter.
      * @param order the order of the download in the queue.
+     * @param isReadAhead whether it was queued by itself while reading.
      */
     @Serializable
     data class DownloadObject(
         val mangaId: Long,
         val chapterId: Long,
         val order: Int,
+        val isReadAhead: Boolean = false,
     )
 }

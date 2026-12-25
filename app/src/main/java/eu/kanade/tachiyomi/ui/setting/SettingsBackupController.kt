@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.setting
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -20,15 +21,26 @@ import eu.kanade.tachiyomi.data.backup.BackupCreatorJob
 import eu.kanade.tachiyomi.data.backup.BackupFileValidator
 import eu.kanade.tachiyomi.data.backup.BackupRestoreJob
 import eu.kanade.tachiyomi.data.backup.models.Backup
+import eu.kanade.tachiyomi.data.locg.LocgExporter
+import eu.kanade.tachiyomi.data.locg.LocgFile
+import eu.kanade.tachiyomi.data.locg.LocgLookupJob
+import eu.kanade.tachiyomi.data.locg.LocgStore
+import eu.kanade.tachiyomi.data.locg.MetronApi
 import eu.kanade.tachiyomi.ui.main.MainActivity
+import eu.kanade.tachiyomi.ui.setting.locg.LocgPreviewController
 import eu.kanade.tachiyomi.util.system.DeviceUtil
 import eu.kanade.tachiyomi.util.system.disableItems
+import eu.kanade.tachiyomi.util.system.launchIO
 import eu.kanade.tachiyomi.util.system.materialAlertDialog
 import eu.kanade.tachiyomi.util.system.openInBrowser
 import eu.kanade.tachiyomi.util.system.toast
+import eu.kanade.tachiyomi.util.system.withUIContext
 import eu.kanade.tachiyomi.util.view.requestFilePermissionsSafe
+import eu.kanade.tachiyomi.util.view.withFadeTransaction
+import eu.kanade.tachiyomi.widget.preference.showTokenDialog
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import java.io.IOException
 
 class SettingsBackupController : SettingsController() {
     /**
@@ -145,6 +157,8 @@ class SettingsBackupController : SettingsController() {
                 }
             }
 
+            locgCategory()
+
             infoPreference(R.string.backup_info)
         }
 
@@ -187,6 +201,8 @@ class SettingsBackupController : SettingsController() {
                     preferences.backupsDirectory().set(uri.toString())
                 }
 
+                CODE_LOCG_READ -> readLocgExport(uri)
+
                 CODE_BACKUP_CREATE -> {
                     val flags =
                         Intent.FLAG_GRANT_READ_URI_PERMISSION or
@@ -201,6 +217,87 @@ class SettingsBackupController : SettingsController() {
                     (activity as? MainActivity)?.showNotificationPermissionPrompt(true)
                     showBackupRestoreDialog(uri)
                 }
+            }
+        }
+    }
+
+    private fun PreferenceScreen.locgCategory() {
+        val store = LocgStore(context)
+        preferenceCategory {
+            titleRes = R.string.locg
+
+            preference {
+                key = "pref_locg_export"
+                titleRes = R.string.locg_export
+                summaryRes = R.string.locg_export_info
+
+                onClick { router.pushController(LocgPreviewController().withFadeTransaction()) }
+            }
+            preference {
+                key = PREF_LOCG_SKIP
+                titleRes = R.string.locg_skip
+                summary = locgSkipSummary(context, store)
+
+                onClick {
+                    startLocgPicker(
+                        Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),
+                        CODE_LOCG_READ,
+                    )
+                }
+            }
+            preference {
+                key = "pref_metron_token"
+                titleRes = R.string.metron_token
+                summaryRes =
+                    when {
+                        store.metronToken.isEmpty() -> R.string.metron_token_missing
+                        store.isMetronRefused -> R.string.metron_token_refused
+                        else -> R.string.metron_token_set
+                    }
+
+                onClick {
+                    activity?.showTokenDialog(R.string.metron_token, R.string.metron_token_info, MetronApi.TOKEN_URL) { token ->
+                        store.metronToken = token
+                        summaryRes = R.string.metron_token_set
+                        // Don't wait for the Grand Comics Database any longer
+                        if (store.continuesAt > 0) LocgLookupJob.start(context, isRestart = true)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun locgSkipSummary(
+        context: Context,
+        store: LocgStore,
+    ): String {
+        val count = store.onLocg.size
+        return if (count == 0) context.getString(R.string.locg_skip_info) else context.getString(R.string.locg_skip_count, count)
+    }
+
+    private fun startLocgPicker(
+        intent: Intent,
+        code: Int,
+    ) {
+        try {
+            startActivityForResult(intent, code)
+        } catch (e: ActivityNotFoundException) {
+            activity?.toast(R.string.file_picker_error)
+        }
+    }
+
+    private fun readLocgExport(uri: Uri) {
+        val context = activity?.applicationContext ?: return
+        launchIO {
+            val store = LocgStore(context)
+            val result =
+                runCatching {
+                    val input = context.contentResolver.openInputStream(uri) ?: throw IOException("Can't open the file")
+                    store.onLocg = LocgExporter.keysOf(input.use(LocgFile::read))
+                }
+            withUIContext {
+                result.exceptionOrNull()?.let { context.toast(it.message ?: context.getString(R.string.unknown_error)) }
+                findPreference(PREF_LOCG_SKIP)?.summary = locgSkipSummary(context, store)
             }
         }
     }
@@ -235,6 +332,7 @@ class SettingsBackupController : SettingsController() {
                 R.string.app_settings,
                 R.string.source_settings,
                 R.string.extension_repos,
+                R.string.reading_orders,
                 R.string.private_settings,
             ).map { activity.getString(it) }
         val privateSettingsIndex = options.lastIndex
@@ -265,7 +363,8 @@ class SettingsBackupController : SettingsController() {
                             7 -> flags = flags or BackupConst.BACKUP_APP_PREFS
                             8 -> flags = flags or BackupConst.BACKUP_SOURCE_PREFS
                             9 -> flags = flags or BackupConst.BACKUP_EXTENSION_REPOS
-                            10 -> flags = flags or BackupConst.BACKUP_PRIVATE_PREFS
+                            10 -> flags = flags or BackupConst.BACKUP_READING_ORDERS
+                            11 -> flags = flags or BackupConst.BACKUP_PRIVATE_PREFS
                         }
                     }
                 }
@@ -326,6 +425,7 @@ class SettingsBackupController : SettingsController() {
                 R.string.app_settings,
                 R.string.extension_repos,
                 R.string.source_settings,
+                R.string.reading_orders,
             ).map { activity.getString(it) }
 
         activity
@@ -349,6 +449,7 @@ class SettingsBackupController : SettingsController() {
                             2 -> flags = flags or BackupConst.RESTORE_APP_PREFS
                             3 -> flags = flags or BackupConst.RESTORE_EXTENSION_REPOS
                             4 -> flags = flags or BackupConst.RESTORE_SOURCE_PREFS
+                            5 -> flags = flags or BackupConst.RESTORE_READING_ORDERS
                         }
                     }
                 }
@@ -365,5 +466,8 @@ class SettingsBackupController : SettingsController() {
 private const val CODE_BACKUP_DIR = 503
 private const val CODE_BACKUP_CREATE = 504
 private const val CODE_BACKUP_RESTORE = 505
+private const val CODE_LOCG_READ = 507
+
+private const val PREF_LOCG_SKIP = "pref_locg_skip"
 
 private const val HELP_URL = "https://mihon.app/docs/guides/backups"

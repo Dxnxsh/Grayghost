@@ -257,6 +257,8 @@ class WebtoonViewer(
         if (toChapter != null) {
             Timber.d("Request preload destination chapter because we're on the transition")
             activity.requestPreloadChapter(toChapter)
+        } else if (transition is ChapterTransition.Next) {
+            activity.viewModel.findNextIssue()
         }
     }
 

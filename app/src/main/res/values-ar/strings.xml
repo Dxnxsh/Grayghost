@@ -219,7 +219,7 @@
     <string name="trust">موثوق</string>
     <string name="uninstall">حذف</string>
     <string name="untrusted_extension">إضافة ذات ريبة</string>
-    <string name="untrusted_extension_message">بإمكان أي إضافة خبيثة قراءة بيانات تسجيل الدخول المخزَّنة في Tachiyomi أو تنفيذ تعليمات برمجية عشوائية.
+    <string name="untrusted_extension_message">بإمكان أي إضافة خبيثة قراءة بيانات تسجيل الدخول المخزَّنة في Grayghost أو تنفيذ تعليمات برمجية عشوائية.
 \n
 \nبقبولك لهذه الإضافة، أنت تقبل المخاطر.</string>
     <string name="version_">الإصدار: %1$s</string>
@@ -869,8 +869,8 @@
     <string name="by_chapter_number">حسب أرقام الفصول</string>
     <string name="by_source_order">حسب ترتيب المصدر</string>
     <string name="not_bookmarked">لم يعلَّم</string>
-    <string name="external_storage_download_notice">يتطلب TachiyomiJ2K الوصول إلى جميع الملفات لينزِّل الفصول. اضغط هنا ثم مكِّن «السماح بالوصول لإدارة جميع الملفات.»</string>
-    <string name="external_storage_permission_notice">يحتاج TachiyomiJ2K للوصول إلى كلِّ الملفَّات في أندرويد 11، فبذلك ينزِّل الفصول ويحتاط ويقرأ السلاسل المنزَّلة.
+    <string name="external_storage_download_notice">يتطلب Grayghost الوصول إلى جميع الملفات لينزِّل الفصول. اضغط هنا ثم مكِّن «السماح بالوصول لإدارة جميع الملفات.»</string>
+    <string name="external_storage_permission_notice">يحتاج Grayghost للوصول إلى كلِّ الملفَّات في أندرويد 11، فبذلك ينزِّل الفصول ويحتاط ويقرأ السلاسل المنزَّلة.
 \n
 \nمكِّن «اسمح بإدارة كافة الملفات.» عندما تراها في الشاشة التالية</string>
     <string name="all_files_permission_required">الإذن بالوصول إلى الملفات مطلوب</string>
@@ -943,7 +943,7 @@
     <string name="theme_buttons_based_on_cover">سَمْ الأزرار حسب الغُلُف</string>
     <string name="show_in_sources_and_extensions">أظهر في قائمة المصادر و الملحقات</string>
     <string name="every_3_days">كل ثلاثة ايام</string>
-    <string name="download_queue_size_warning">تحذير: يمكن أن تؤدِّي التنزيلات كبيرة الحجم والعدد إلى إبطاء المصادر، وقد يُحظر Tachiyomi منها بسبب ذلك. اضغط لمعرفة المزيد۔</string>
+    <string name="download_queue_size_warning">تحذير: يمكن أن تؤدِّي التنزيلات كبيرة الحجم والعدد إلى إبطاء المصادر، وقد يُحظر Grayghost منها بسبب ذلك. اضغط لمعرفة المزيد۔</string>
     <string name="ext_installer_shizuku_unavailable_dialog">ثبِّت «Shizuku» وشغِّله لتستخدمه كمثبِّت للإضافات.</string>
     <string name="ext_installer_shizuku_stopped">«Shizuku» لا يعمل</string>
     <string name="lime_time">وقت الليمون الأخضر</string>
@@ -1144,7 +1144,7 @@
     <string name="ext_revoke_trust">إبطال الإضافات المجهولة والموثوقة</string>
     <string name="open_source_repo">فتح مُخزن بيانات المصدر</string>
     <string name="action_add_repo">أضِف مُخزن بيانات</string>
-    <string name="action_add_repo_message">أضِف مخازن بيانات إضافية لـTachiyomi. يجب أن يكون عنوان URL في نهايته \"index.min.json\"</string>
+    <string name="action_add_repo_message">أضِف مخازن بيانات إضافية لـGrayghost. يجب أن يكون عنوان URL في نهايته \"index.min.json\"</string>
     <string name="extension_repos">مخازن بيانات الإضافة</string>
     <string name="error_repo_exists">مَخزن البيانات هذا موجود بالفعل!</string>
     <string name="repo_cannot_be_blank">لا يمكن لاسم مَخزن البيانات أن يكون فارغًا</string>

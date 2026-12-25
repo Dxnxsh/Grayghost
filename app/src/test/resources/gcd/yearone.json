@@ -1,0 +1,146 @@
+{
+"count": 10,
+"next": null,
+"results": [
+{
+"id": 14212,
+"name": "Batman: Year One",
+"year_began": 1988,
+"country": "us",
+"language": "en",
+"publisher": {
+"id": 54,
+"name": "DC"
+},
+"publication_type": "book",
+"binding": "Perfect Bound",
+"issue_count": 1
+},
+{
+"id": 25730,
+"name": "Batman: Year One",
+"year_began": 1988,
+"country": "us",
+"language": "en",
+"publisher": {
+"id": 54,
+"name": "DC"
+},
+"publication_type": "book",
+"binding": "hardcover; dustjacket",
+"issue_count": 1
+},
+{
+"id": 51320,
+"name": "Batman: Year One",
+"year_began": 1988,
+"country": "us",
+"language": "en",
+"publisher": {
+"id": 546,
+"name": "Warner Books"
+},
+"publication_type": "book",
+"binding": "softcover",
+"issue_count": 1
+},
+{
+"id": 161831,
+"name": "Batman: Year One",
+"year_began": 1988,
+"country": "gb",
+"language": "en",
+"publisher": {
+"id": 543,
+"name": "Titan"
+},
+"publication_type": "book",
+"binding": "perfect bound",
+"issue_count": 1
+},
+{
+"id": 92430,
+"name": "Batman: Year One",
+"year_began": 2007,
+"country": "us",
+"language": "en",
+"publisher": {
+"id": 54,
+"name": "DC"
+},
+"publication_type": "book",
+"binding": "Squarebound",
+"issue_count": 1
+},
+{
+"id": 116550,
+"name": "Batman: Year One - The Deluxe Edition",
+"year_began": 2017,
+"country": "us",
+"language": "en",
+"publisher": {
+"id": 54,
+"name": "DC"
+},
+"publication_type": "book",
+"binding": "Hardcover",
+"issue_count": 1
+},
+{
+"id": 24331,
+"name": "Batman: Year One Deluxe Edition",
+"year_began": 2005,
+"country": "us",
+"language": "en",
+"publisher": {
+"id": 54,
+"name": "DC"
+},
+"publication_type": "book",
+"binding": "hardcover",
+"issue_count": 1
+},
+{
+"id": 108742,
+"name": "Absolute Batman: Year One",
+"year_began": 2017,
+"country": "us",
+"language": "en",
+"publisher": {
+"id": 54,
+"name": "DC"
+},
+"publication_type": "book",
+"binding": "hardcover",
+"issue_count": 2
+},
+{
+"id": 110656,
+"name": "DC Comics Essentials - Batman: Year One Special Edition",
+"year_began": 2015,
+"country": "us",
+"language": "en",
+"publisher": {
+"id": 54,
+"name": "DC"
+},
+"publication_type": "magazine",
+"binding": "saddle-stitched",
+"issue_count": 1
+},
+{
+"id": 217227,
+"name": "DC Finest: Batman: Year One & Two",
+"year_began": 2024,
+"country": "us",
+"language": "en",
+"publisher": {
+"id": 54,
+"name": "DC"
+},
+"publication_type": "book",
+"binding": "trade paperback",
+"issue_count": 1
+}
+]
+}

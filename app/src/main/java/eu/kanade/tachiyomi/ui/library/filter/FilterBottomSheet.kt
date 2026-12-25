@@ -83,6 +83,11 @@ class FilterBottomSheet
 
         private var mangaType: FilterTagGroup? = null
 
+        private var source: FilterTagGroup? = null
+
+        /** What each button of [source] stands for, see [SourceFilter] */
+        private var sourceChoices = emptyList<String>()
+
         var sheetBehavior: BottomSheetBehavior<View>? = null
 
         private var expandedFilterSheet: ExpandedFilterSheet? = null
@@ -234,7 +239,8 @@ class FilterBottomSheet
             expandedFilterSheet =
                 ExpandedFilterSheet(
                     activity,
-                    filterOrder.toCharArray().distinct().mapNotNull { c ->
+                    // An order saved before a filter was added doesn't have it
+                    (filterOrder.toList() + Filters.entries.map { it.value }).distinct().mapNotNull { c ->
                         val filter = Filters.filterOf(c)
                         val filterTagGroup = mapOfFilters(c)
                         if (filter != null && filterTagGroup != null) {
@@ -343,6 +349,7 @@ class FilterBottomSheet
                 preferences.filterCompleted().get() > 0 ||
                 preferences.filterTracked().get() > 0 ||
                 preferences.filterMangaType().get() > 0 ||
+                preferences.filterSource().get().isNotEmpty() ||
                 preferences.filterBookmarked().get() > 0 ||
                 FILTER_TRACKER.isNotEmpty()
 
@@ -419,6 +426,8 @@ class FilterBottomSheet
                     reSortViews()
                 }
 
+                setupSources(sourceManager)
+
                 if (filterItems.contains(tracked)) {
                     val loggedServices = Injekt.get<TrackManager>().services.filter { it.isLogged }
                     if (loggedServices.size > 1) {
@@ -442,6 +451,26 @@ class FilterBottomSheet
                         }
                     }
                 }
+            }
+        }
+
+        private suspend fun setupSources(sourceManager: SourceManager) {
+            val choices = SourceFilter.choices(controller?.presenter?.librarySourceCounts.orEmpty())
+            if (choices.isEmpty()) return
+            val sources = choices.mapNotNull { it.toLongOrNull() }.map(sourceManager::getOrStub)
+            val names =
+                sources.map { source ->
+                    // Sources can share a name across languages, which toString adds
+                    if (sources.count { it.name == source.name } > 1) source.toString() else source.name
+                } + listOfNotNull(context.getString(R.string.other_sources).takeIf { SourceFilter.OTHER in choices })
+            withUIContext {
+                sourceChoices = choices
+                val group = inflate(R.layout.filter_tag_group) as FilterTagGroup
+                group.setup(this@FilterBottomSheet, names.first(), *names.drop(1).toTypedArray())
+                source = group
+                group.state = choices.indexOf(preferences.filterSource().get())
+                reorderFilters()
+                reSortViews()
             }
         }
 
@@ -470,7 +499,7 @@ class FilterBottomSheet
                     filterItems.add(it)
                 }
             }
-            listOfNotNull(unreadProgress, unread, downloaded, completed, mangaType, bookmarked, tracked)
+            listOfNotNull(unreadProgress, unread, downloaded, completed, mangaType, source, bookmarked, tracked)
                 .forEach {
                     if (!filterItems.contains(it)) {
                         filterItems.add(it)
@@ -487,6 +516,7 @@ class FilterBottomSheet
                 Filters.Downloaded -> downloaded
                 Filters.Completed -> completed
                 Filters.SeriesType -> mangaType
+                Filters.Source -> source
                 Filters.Bookmarked -> bookmarked
                 Filters.Tracked -> if (hasTracking) tracked else null
                 else -> null
@@ -557,6 +587,10 @@ class FilterBottomSheet
                     preferences.filterMangaType().set(newIndex)
                     null
                 }
+                source -> {
+                    preferences.filterSource().set(sourceChoices.getOrElse(index) { "" })
+                    null
+                }
                 else -> null
             }?.set(index + 1)
         }
@@ -596,6 +630,7 @@ class FilterBottomSheet
             preferences.filterBookmarked().set(0)
             preferences.filterTracked().set(0)
             preferences.filterMangaType().set(0)
+            preferences.filterSource().set("")
             FILTER_TRACKER = ""
 
             val transition = androidx.transition.AutoTransition()
@@ -651,6 +686,7 @@ class FilterBottomSheet
             Downloaded('d', R.string.downloaded),
             Completed('c', R.string.status),
             SeriesType('m', R.string.series_type),
+            Source('s', R.string.source),
             Bookmarked('b', R.string.bookmarked),
             Tracked('t', R.string.tracking),
             ;
@@ -663,6 +699,7 @@ class FilterBottomSheet
                         Downloaded,
                         Completed,
                         SeriesType,
+                        Source,
                         Bookmarked,
                         Tracked,
                     ).joinToString("") { it.value.toString() }

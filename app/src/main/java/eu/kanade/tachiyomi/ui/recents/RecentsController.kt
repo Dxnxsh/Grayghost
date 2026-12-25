@@ -799,7 +799,7 @@ class RecentsController(
         val view = view ?: return
         val item = adapter.getItem(position) as? RecentMangaItem ?: return
         val chapter = item.chapter
-        val manga = item.mch.manga
+        val manga = item.shownManga
         if (item.status != Download.State.NOT_DOWNLOADED && item.status != Download.State.ERROR) {
             presenter.deleteChapter(chapter, manga)
         } else {
@@ -843,7 +843,7 @@ class RecentsController(
     }
 
     override fun onCoverClick(position: Int) {
-        val manga = (adapter.getItem(position) as? RecentMangaItem)?.mch?.manga ?: return
+        val manga = (adapter.getItem(position) as? RecentMangaItem)?.shownManga ?: return
         router.pushController(MangaDetailsController(manga).withFadeTransaction())
     }
 
@@ -856,8 +856,10 @@ class RecentsController(
         chapter: Chapter,
         view: View,
     ) {
-        val manga = (adapter.getItem(position) as? RecentMangaItem)?.mch?.manga ?: return
-        openChapter(view, manga, chapter)
+        val item = adapter.getItem(position) as? RecentMangaItem ?: return
+        // Only this one is known to be read in the reading order
+        val order = item.order?.takeIf { chapter.id == item.mch.chapter.id }
+        openChapter(view, item.mch.manga, chapter, order)
     }
 
     override fun areExtraChaptersExpanded(position: Int): Boolean {
@@ -915,7 +917,7 @@ class RecentsController(
                 )
             } else {
                 if (activity == null) return false
-                openChapter(view?.findViewById(R.id.recent_card), item.mch.manga, item.chapter)
+                openChapter(view?.findViewById(R.id.recent_card), item.shownManga, item.chapter, item.order)
             }
         } else if (item is RecentMangaHeaderItem) {
             return false
@@ -927,6 +929,7 @@ class RecentsController(
         view: View?,
         manga: Manga,
         chapter: Chapter,
+        order: RecentOrder? = null,
     ) {
         val activity = activity ?: return
         activity.apply {
@@ -934,9 +937,11 @@ class RecentsController(
                 val (intent, bundle) =
                     ReaderActivity
                         .newIntentWithTransitionOptions(activity, manga, chapter, view)
+                order?.let { intent.putExtra(ReaderActivity.READING_ORDER, it.id) }
                 startActivity(intent, bundle)
             } else {
                 val intent = ReaderActivity.newIntent(activity, manga, chapter)
+                order?.let { intent.putExtra(ReaderActivity.READING_ORDER, it.id) }
                 startActivity(intent)
             }
         }
@@ -1015,10 +1020,9 @@ class RecentsController(
                 .toLong()
         androidx.transition.TransitionManager.beginDelayedTransition(binding.recycler, transition)
         if (holderId == -1L) return
-        val chapter =
-            holderId?.let { item.mch.extraChapters.find { holderId == it.id } }
-                ?: item.chapter
-        val manga = item.mch.manga
+        val extraChapter = holderId?.let { item.mch.extraChapters.find { holderId == it.id } }
+        val chapter = extraChapter ?: item.chapter
+        val manga = if (extraChapter != null) item.mch.manga else item.shownManga
         val lastRead = chapter.last_page_read
         val pagesLeft = chapter.pages_left
         lastChapterId = chapter.id

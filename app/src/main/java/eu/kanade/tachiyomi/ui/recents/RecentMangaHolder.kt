@@ -104,7 +104,7 @@ class RecentMangaHolder(
             RecentMangaAdapter.ShowRecentsDLs.OnlyDownloaded -> true
             RecentMangaAdapter.ShowRecentsDLs.All -> true
         } &&
-            !item.mch.manga.isLocal()
+            !item.shownManga.isLocal()
 
         binding.cardLayout.updateLayoutParams<ConstraintLayout.LayoutParams> {
             height = (if (isSmallUpdates) 40 else 80).dpToPx
@@ -155,7 +155,7 @@ class RecentMangaHolder(
         binding.removeHistory.isVisible = item.mch.history.id != null && showRemoveHistory
         val context = itemView.context
         val chapterName =
-            item.chapter.preferredChapterName(context, item.mch.manga, adapter.preferences)
+            item.chapter.preferredChapterName(context, item.shownManga, adapter.preferences)
 
         listOf(binding.title, binding.subtitle).forEach {
             it.apply {
@@ -167,7 +167,7 @@ class RecentMangaHolder(
                         chapterName
                     } else {
                         setTextColor(ChapterUtil.readColor(context, item))
-                        item.mch.manga.title
+                        item.shownManga.title
                     }
             }
         }
@@ -185,9 +185,9 @@ class RecentMangaHolder(
 
         updateBody(item, moreVisible)
         if ((context as? Activity)?.isDestroyed != true) {
-            binding.coverThumbnail.loadManga(item.mch.manga)
+            binding.coverThumbnail.loadManga(item.shownManga)
         }
-        if (!item.mch.manga.isLocal()) {
+        if (!item.shownManga.isLocal()) {
             notifyStatus(
                 if (adapter.isSelected(flexibleAdapterPosition)) Download.State.CHECKED else item.status,
                 item.progress,
@@ -294,6 +294,7 @@ class RecentMangaHolder(
         body.isVisible = !isSmallUpdates
         val baseText =
             when {
+                item.order != null -> orderText(item, item.order, expanded)
                 item.mch.chapter.id == null -> context.timeSpanFromNow(R.string.added_, item.mch.manga.date_added)
                 isSmallUpdates -> ""
                 item.mch.history.id == null -> {
@@ -349,6 +350,23 @@ class RecentMangaHolder(
                     it.chapter_number == chapter.chapter_number &&
                     !it.scanlator.isNullOrBlank()
             }
+
+    private fun orderText(
+        item: RecentMangaItem,
+        order: RecentOrder,
+        expanded: Boolean,
+    ): String {
+        val context = itemView.context
+        val pagesLeft = item.chapter.pages_left.takeIf { it > 0 && !item.chapter.read }
+        val place =
+            listOfNotNull(
+                pagesLeft?.let { context.resources.getQuantityString(R.plurals.pages_left, it, it) },
+                order.name,
+            ).joinToString(" · ")
+        // The rows below say when the others were read
+        if (expanded && item.chapter.id != item.mch.chapter.id) return place
+        return context.timeSpanFromNow(R.string.read_, item.mch.history.last_read) + "\n" + place
+    }
 
     private fun readLastText(
         item: RecentMangaItem,

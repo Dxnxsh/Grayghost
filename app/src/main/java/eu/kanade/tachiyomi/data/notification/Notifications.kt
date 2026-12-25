@@ -70,6 +70,11 @@ object Notifications {
     const val CHANNEL_BACKUP_RESTORE_COMPLETE = "backup_restore_complete_channel"
     const val ID_BACKUP_PROGRESS = -502
     const val ID_BACKUP_COMPLETE = -503
+    const val ID_LOCG_PROGRESS = -504
+    const val ID_LOCG_COMPLETE = -505
+
+    /** Minus the id of the tracker */
+    const val ID_ISSUE_SYNC_PROGRESS = -800
 
     /**
      * Notification channel used for crash log file sharing.

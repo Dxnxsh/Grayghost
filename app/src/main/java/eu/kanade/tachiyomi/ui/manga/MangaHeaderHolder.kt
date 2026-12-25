@@ -111,6 +111,7 @@ class MangaHeaderHolder(
             this ?: return@with
             startReadingButton.transitionName = "details start reading transition"
             chapterLayout.setOnClickListener { adapter.delegate.showChapterFilter() }
+            readingOrderLine.setOnClickListener { adapter.delegate.openReadingOrder() }
             startReadingButton.setOnClickListener { adapter.delegate.readNextChapter(it) }
             topView.updateLayoutParams<ConstraintLayout.LayoutParams> {
                 height = adapter.delegate.topCoverHeight()
@@ -553,6 +554,7 @@ class MangaHeaderHolder(
         }
 
         binding.filtersText.text = presenter.currentFilters()
+        updateReadingOrder()
 
         if (manga.isLocal()) {
             (binding.buttonLayout as ViewGroup).removeView(binding.webviewButton)
@@ -731,6 +733,11 @@ class MangaHeaderHolder(
                 ColorStateList.valueOf(accentColor),
             )
             lessButton.setTextColor(accentColor)
+            TextViewCompat.setCompoundDrawableTintList(
+                readingOrderLine,
+                ColorStateList.valueOf(accentColor),
+            )
+            readingOrderLine.setTextColor(accentColor)
 
             filterButton.imageTintList = ColorStateList.valueOf(accentColor)
 
@@ -901,10 +908,19 @@ class MangaHeaderHolder(
         }
     }
 
+    /** Hidden for everything that isn't in a reading order, so that the page is as it always was */
+    fun updateReadingOrder() {
+        binding ?: return
+        val text = adapter.delegate.readingOrderText()
+        binding.readingOrderLine.text = text
+        binding.readingOrderLine.isVisible = text != null && binding.subItemGroup.isVisible
+    }
+
     fun collapse() {
         binding ?: return
         if (!canCollapse) return
         binding.subItemGroup.isVisible = false
+        updateReadingOrder()
         binding.startReadingButton.isVisible = false
         if (binding.moreButton.isVisible || binding.moreButton.isInvisible) {
             binding.moreButtonGroup.isInvisible = !isTablet
@@ -967,6 +983,7 @@ class MangaHeaderHolder(
     fun expand() {
         binding ?: return
         binding.subItemGroup.isVisible = true
+        updateReadingOrder()
         if (!showMoreButton) {
             binding.moreButtonGroup.isVisible = false
         } else {

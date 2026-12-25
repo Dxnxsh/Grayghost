@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.data.track.mangabaka.dto.MangaBakaSearchResult
 import eu.kanade.tachiyomi.data.track.mangabaka.dto.MangaBakaUserProfile
 import eu.kanade.tachiyomi.data.track.mangabaka.dto.MangaBakaUserProfileResponse
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
+import eu.kanade.tachiyomi.data.updater.GITHUB_REPO
 import eu.kanade.tachiyomi.network.DELETE
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.HttpException
@@ -53,8 +54,8 @@ class MangaBakaApi(
                     .newBuilder()
                     .header(
                         "User-Agent",
-                        "Tachiyomi J2K/${BuildConfig.VERSION_NAME} (${BuildConfig.APPLICATION_ID}) " +
-                            "(Android) (https://github.com/Jays2Kings/tachiyomiJ2K)",
+                        "Grayghost/${BuildConfig.VERSION_NAME} (${BuildConfig.APPLICATION_ID}) " +
+                            "(Android) (https://github.com/$GITHUB_REPO)",
                     ).build()
                     .let(it::proceed)
             }.build()

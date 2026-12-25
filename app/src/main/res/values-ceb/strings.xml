@@ -69,16 +69,16 @@
     <string name="right_and_left_nav">Tuo ug Wala</string>
     <string name="untrusted_extension_message">Kini nga extension gipirmahan gamit ang dili kasaligan nga sertipiko ug wala gi-aktibo.
 \n
-\nAng usa ka malisyoso nga extension mahimong makabasa sa bisan unsang mga kredensyal sa pag-login nga gitipigan sa Tachiyomi o ipatuman ang arbitraryong code.
+\nAng usa ka malisyoso nga extension mahimong makabasa sa bisan unsang mga kredensyal sa pag-login nga gitipigan sa Grayghost o ipatuman ang arbitraryong code.
 \n
 \nPinaagi sa pagsalig niini nga sertipiko gidawat nimo kini nga mga risgo.</string>
     <string name="pref_inverted_colors">Baliktad</string>
     <string name="edge_nav">Edge</string>
     <string name="all_files_permission_required">Gikinahanglan ang mga permiso sa file</string>
-    <string name="external_storage_permission_notice">Ang TachiyomiJ2K nanginahanglan pag-access sa tanan nga mga file sa Android 11 aron ma-download ang mga kapitulo, paghimo og awtomatikong pag-backup, ug pagbasa sa lokal nga manga.
+    <string name="external_storage_permission_notice">Ang Grayghost nanginahanglan pag-access sa tanan nga mga file sa Android 11 aron ma-download ang mga kapitulo, paghimo og awtomatikong pag-backup, ug pagbasa sa lokal nga manga.
 \n
 \nSa sunod nga screen, i-enable ang \"Allow access to manage all files.\"</string>
-    <string name="external_storage_download_notice">Ang TachiyomiJ2K nanginahanglan og access sa tanan nga mga file aron ma-download ang mga kapitulo. I-tap dinhi, dayon i-enable ang \"Allow access to manage all files.\"</string>
+    <string name="external_storage_download_notice">Ang Grayghost nanginahanglan og access sa tanan nga mga file aron ma-download ang mga kapitulo. I-tap dinhi, dayon i-enable ang \"Allow access to manage all files.\"</string>
     <string name="manhwa">Manhwa</string>
     <string name="right_to_left_viewer">Tuo ngadto sa wala</string>
     <string name="vertical_viewer">Bertikal</string>

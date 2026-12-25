@@ -652,7 +652,7 @@
     <string name="getting_started_guide">Посібник з початку роботи</string>
     <string name="help_translate">Допомогти з перекладом</string>
     <string name="set_as_default">Встановити основним</string>
-    <string name="webview_is_required">WebView необхідний для Tachiyomi</string>
+    <string name="webview_is_required">WebView необхідний для Grayghost</string>
     <string name="include_">Включати: %s</string>
     <string name="locked_portrait">Заблокована портретна</string>
     <string name="yotsuba">Йоцуба</string>
@@ -690,12 +690,12 @@
     <string name="channel_errors">Помилки</string>
     <string name="update_all">Оновити все</string>
     <string name="warning">Попередження</string>
-    <string name="download_queue_size_warning">Попередження: великий об\'єм завантажень може призвести до сповільнення роботи джерел та/або блокуванню Tachiyomi.</string>
+    <string name="download_queue_size_warning">Попередження: великий об\'єм завантажень може призвести до сповільнення роботи джерел та/або блокуванню Grayghost.</string>
     <string name="every_3_days">Що 3 дні</string>
-    <string name="external_storage_permission_notice">TachiyomiJ2K потребує доступу до всіх файлів в Android 11, щоб завантажувати розділи, створювати автоматичні резервні копії та читати особисті серії.
+    <string name="external_storage_permission_notice">Grayghost потребує доступу до всіх файлів в Android 11, щоб завантажувати розділи, створювати автоматичні резервні копії та читати особисті серії.
 \n
 \nНа наступному екрані ввімкніть \"Дозволити доступ для керування всіма файлами.\"</string>
-    <string name="external_storage_download_notice">TachiyomiJ2K потребує доступу до всіх файлів для завантаження розділів. Натисніть тут, а потім увімкніть \"Дозволити доступ для керування всіма файлами.\"</string>
+    <string name="external_storage_download_notice">Grayghost потребує доступу до всіх файлів для завантаження розділів. Натисніть тут, а потім увімкніть \"Дозволити доступ для керування всіма файлами.\"</string>
     <string name="new_category">Нова категорія</string>
     <plurals name="category_plural">
         <item quantity="one">%d категорія</item>
@@ -1100,7 +1100,7 @@
     <string name="delete_repo_confirmation">Ви бажаєте видалити репозиторій \"%s\"?</string>
     <string name="url_not_set_click_again">URL-адреса репозиторію не вказано, будь ласка, відредагуйте URL-адресу</string>
     <string name="action_add_repo">Додати репозиторій</string>
-    <string name="action_add_repo_message">Додайте додаткові репозиторії до Tachiyomi. Це має бути URL, який закінчується на \"index.min.json\"</string>
+    <string name="action_add_repo_message">Додайте додаткові репозиторії до Grayghost. Це має бути URL, який закінчується на \"index.min.json\"</string>
     <string name="extension_repos">Репозиторії розширень</string>
     <string name="repo_cannot_be_blank">Ім\'я репозиторію не може бути порожнім</string>
     <string name="snack_repo_deleted">Репозиторій видалено</string>

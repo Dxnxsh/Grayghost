@@ -62,6 +62,9 @@ import eu.kanade.tachiyomi.data.download.DownloadJob
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.data.image.coil.getBestColor
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
+import eu.kanade.tachiyomi.data.readingorder.OrderMembership
+import eu.kanade.tachiyomi.data.readingorder.OrderProgress
+import eu.kanade.tachiyomi.data.readingorder.OrderStore
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
 import eu.kanade.tachiyomi.databinding.MangaDetailsControllerBinding
 import eu.kanade.tachiyomi.source.CatalogueSource
@@ -70,7 +73,7 @@ import eu.kanade.tachiyomi.source.SourceManager
 import eu.kanade.tachiyomi.source.icon
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.base.MaterialMenuSheet
-import eu.kanade.tachiyomi.ui.base.SmallToolbarInterface
+import eu.kanade.tachiyomi.ui.base.SeeThroughToolbarInterface
 import eu.kanade.tachiyomi.ui.base.controller.BaseCoroutineController
 import eu.kanade.tachiyomi.ui.base.controller.DialogController
 import eu.kanade.tachiyomi.ui.base.holder.BaseFlexibleViewHolder
@@ -87,6 +90,7 @@ import eu.kanade.tachiyomi.ui.manga.track.TrackItem
 import eu.kanade.tachiyomi.ui.manga.track.TrackingBottomSheet
 import eu.kanade.tachiyomi.ui.migration.manga.design.PreMigrationController
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
+import eu.kanade.tachiyomi.ui.readingorder.OrderController
 import eu.kanade.tachiyomi.ui.recents.RecentsController
 import eu.kanade.tachiyomi.ui.security.SecureActivityDelegate
 import eu.kanade.tachiyomi.ui.source.BrowseController
@@ -136,6 +140,10 @@ import eu.kanade.tachiyomi.util.view.snack
 import eu.kanade.tachiyomi.util.view.toolbarHeight
 import eu.kanade.tachiyomi.util.view.withFadeTransaction
 import eu.kanade.tachiyomi.widget.LinearLayoutManagerAccurateOffset
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
@@ -154,7 +162,7 @@ class MangaDetailsController :
     FlexibleAdapter.OnItemLongClickListener,
     ActionMode.Callback,
     MangaDetailsAdapter.MangaDetailsInterface,
-    SmallToolbarInterface,
+    SeeThroughToolbarInterface,
     HingeSupportedController,
     FlexibleAdapter.OnItemMoveListener {
     constructor(
@@ -230,6 +238,10 @@ class MangaDetailsController :
     private var headerHeight = 0
     private var fullCoverActive = false
     var returningFromReader = false
+
+    /** Reading orders that have this comic */
+    private var orders = emptyList<OrderProgress>()
+    private var ordersJob: Job? = null
     private var floatingActionMode: android.view.ActionMode? = null
 
     override fun getTitle(): String? = manga?.title
@@ -263,6 +275,66 @@ class MangaDetailsController :
             setItemColors()
         }
         requestFilePermissionsSafe(301, presenter.preferences, presenter.manga.isLocal())
+        // Starts with what is there already
+        viewScope.launch { OrderStore.changes.collect { loadOrders() } }
+    }
+
+    /** Looks for the reading orders with this comic, without the page waiting for it */
+    private fun loadOrders() {
+        val context = activity?.applicationContext ?: return
+        ordersJob?.cancel()
+        ordersJob =
+            viewScope.launch {
+                try {
+                    // Changes often come several at a time
+                    delay(ORDERS_DELAY_MS)
+                    val found = OrderMembership(context).find(presenter.manga)
+                    if (found == orders) return@launch
+                    orders = found
+                    getHeader()?.updateReadingOrder()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // The page is fine without it
+                    Timber.w(e)
+                }
+            }
+    }
+
+    override fun readingOrderText(): String? {
+        val order = orders.firstOrNull() ?: return null
+        if (presenter.headerItem.isLocked) return null
+        val resources = resources ?: return null
+        return if (orders.size == 1) {
+            resources.getString(R.string.order_membership, order.name, order.read, order.total)
+        } else {
+            resources.getString(R.string.order_membership_more, order.name, order.read, order.total, orders.size - 1)
+        }
+    }
+
+    override fun openReadingOrder() {
+        val activity = activity ?: return
+        val orders = orders
+        if (orders.size < 2) {
+            orders.firstOrNull()?.let { openOrder(it.id) }
+            return
+        }
+        val names = orders.map { "${it.name} · ${activity.getString(R.string.order_progress, it.read, it.total)}" }
+        activity
+            .materialAlertDialog()
+            .setTitle(R.string.reading_orders)
+            .setItems(names.toTypedArray()) { _, index -> openOrder(orders[index].id) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun openOrder(id: String) {
+        val previous = previousController
+        if (previous is OrderController && previous.args.getString(OrderController.KEY_ORDER) == id) {
+            router.popController(this)
+        } else {
+            router.pushController(OrderController(id).withFadeTransaction())
+        }
     }
 
     private fun setAccentColorValue(colorToUse: Int? = null) {
@@ -677,6 +749,7 @@ class MangaDetailsController :
     //region Lifecycle methods
     override fun onActivityResumed(activity: Activity) {
         super.onActivityResumed(activity)
+        if (adapter != null) loadOrders()
         if (adapter != null && !isPushing) {
             presenter.isLockedFromSearch =
                 shouldLockIfNeeded &&
@@ -749,7 +822,7 @@ class MangaDetailsController :
                     R.attr.colorSurface,
                 ) ?: Color.BLACK
             if (router.backstackSize > 0 &&
-                router.backstack.last().controller !is MangaDetailsController
+                router.backstack.last().controller !is SeeThroughToolbarInterface
             ) {
                 if (router.backstack.last().controller !is FloatingSearchInterface) {
                     activityBinding?.appBar?.setBackgroundColor(colorSurface)
@@ -870,6 +943,7 @@ class MangaDetailsController :
         }
         tabletAdapter?.notifyItemChanged(0)
         adapter?.setChapters(chapters)
+        loadOrders()
         addMangaHeader()
         colorToolbar(binding.recycler.canScrollVertically(-1))
         updateMenuVisibility(activityBinding?.toolbar?.menu)
@@ -2106,6 +2180,8 @@ class MangaDetailsController :
 
         const val FROM_CATALOGUE_EXTRA = "from_catalogue"
         const val MANGA_EXTRA = "manga"
+
+        private const val ORDERS_DELAY_MS = 200L
 
         private const val MENU_COPY_COVER = 1
         private const val MENU_PASTE_COVER = 2

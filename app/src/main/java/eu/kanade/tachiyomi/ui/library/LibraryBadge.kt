@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.library
 
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.view.View
 import androidx.annotation.ColorInt
@@ -64,6 +65,7 @@ class LibraryBadge
         private var lastShowTotalChapters = false
         private var lastLang: String? = null
         private var lastChangeShape = false
+        private var lastSourceIcon: Drawable? = null
 
         /** Which parts were showing the last time [applyShape] ran, -1 when it never has. */
         private var lastShapeKey = -1
@@ -118,13 +120,15 @@ class LibraryBadge
             showTotalChapters: Boolean,
             lang: String?,
             changeShape: Boolean,
+            sourceIcon: Drawable? = null,
         ) {
             if (hasAppliedState &&
                 unread == lastUnread &&
                 downloads == lastDownloads &&
                 showTotalChapters == lastShowTotalChapters &&
                 lang == lastLang &&
-                changeShape == lastChangeShape
+                changeShape == lastChangeShape &&
+                sourceIcon === lastSourceIcon
             ) {
                 return
             }
@@ -185,11 +189,17 @@ class LibraryBadge
                 }
             }
 
+            with(binding.sourceImage) {
+                isVisible = sourceIcon != null
+                // Every cover from a source gets the same icon, and a drawable can only belong to one view
+                setImageDrawable(sourceIcon?.let { it.constantState?.newDrawable(resources) ?: it })
+            }
+
             val unreadVisible = binding.unreadText.isVisible
             val downloadVisible = binding.downloadText.isVisible
             val langVisible = binding.langImage.isVisible
-            val visibleCount =
-                (if (unreadVisible) 1 else 0) + (if (downloadVisible) 1 else 0) + (if (langVisible) 1 else 0)
+            val sourceVisible = sourceIcon != null
+            val visibleCount = listOf(unreadVisible, downloadVisible, langVisible, sourceVisible).count { it }
             val hasUnreadDot = unreadVisible && unread == -1
 
             // Only which parts are showing decides the shapes, and that rarely differs from one
@@ -199,7 +209,8 @@ class LibraryBadge
                     (if (downloadVisible) 1 shl 1 else 0) or
                     (if (langVisible) 1 shl 2 else 0) or
                     (if (hasUnreadDot) 1 shl 3 else 0) or
-                    (if (changeShape) 1 shl 4 else 0)
+                    (if (changeShape) 1 shl 4 else 0) or
+                    (if (sourceVisible) 1 shl 5 else 0)
             if (shapeKey != lastShapeKey) {
                 lastShapeKey = shapeKey
                 applyShape(visibleCount, hasUnreadDot, changeShape, langVisible)
@@ -210,7 +221,7 @@ class LibraryBadge
 
             // Leave room for the divider slant between two parts
             val dividerBeforeUnread = unreadVisible && visibleCount > 1
-            val dividerBeforeDownload = downloadVisible && langVisible
+            val dividerBeforeDownload = downloadVisible && (langVisible || sourceVisible)
             binding.downloadText.updatePaddingRelative(
                 start = if (dividerBeforeDownload) 2.dpToPx else 5.dpToPx,
                 end = if (dividerBeforeUnread) 8.dpToPx else 5.dpToPx,
@@ -226,6 +237,7 @@ class LibraryBadge
             lastShowTotalChapters = showTotalChapters
             lastLang = lang
             lastChangeShape = changeShape
+            lastSourceIcon = sourceIcon
         }
 
         /**
@@ -278,7 +290,7 @@ class LibraryBadge
         @ColorInt
         private fun fillOf(part: View): Int =
             when (part.id) {
-                R.id.lang_image -> colors.background
+                R.id.lang_image, R.id.source_image -> colors.background
                 R.id.download_text -> colors.download
                 else -> unreadFill
             }

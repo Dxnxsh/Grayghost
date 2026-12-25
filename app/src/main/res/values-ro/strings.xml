@@ -85,7 +85,7 @@
     <string name="untrusted_extension">Extensie nesigură</string>
     <string name="untrusted_extension_message">Extensia a fost semnată cu un certificat nesigur și nu a fost activată.
 \n
-\nO extensie periculoasă ar putea citi orice date de logare stocate în Tachiyomi sau executa cod periculos.
+\nO extensie periculoasă ar putea citi orice date de logare stocate în Grayghost sau executa cod periculos.
 \n
 \nPrin acordarea încrederii acestui certificat acceptați riscurile menționate.</string>
     <string name="version_">Versiune: %1$s</string>
@@ -539,7 +539,7 @@
     <string name="when_grouping_by_sources_tags">Atunci când se grupează biblioteca în funcție de surse, stare etc.</string>
     <string name="move_dynamic_to_bottom">Mutați categoriile dinamice restrânse în partea de jos</string>
     <string name="preview">Previzualizare</string>
-    <string name="webview_is_required">WebView este necesar pentru Tachiyomi</string>
+    <string name="webview_is_required">WebView este necesar pentru Grayghost</string>
     <string name="view_all_updates">Vezi toate actualizările</string>
     <string name="view_history">Vezi istoricul</string>
     <string name="continue_reading">Continuă să citești</string>
@@ -682,9 +682,9 @@
     <string name="appearance">Aspect</string>
     <string name="tracking_info">Sincronizare unidirecțională pentru actualizarea progresului capitolului în cadrul serviciilor de monitorizare. Configurați monitorizarea pentru înregistrările individuale din butonul de monitorizare al acestora.</string>
     <string name="no_chapters_to_delete">Niciun capitol de șters</string>
-    <string name="external_storage_download_notice">TachiyomiJ2K are nevoie de acces la toate fișierele pentru a descărca capitole. Atingeți aici, apoi activați \"Permiteți accesul pentru a gestiona toate fișierele\".</string>
+    <string name="external_storage_download_notice">Grayghost are nevoie de acces la toate fișierele pentru a descărca capitole. Atingeți aici, apoi activați \"Permiteți accesul pentru a gestiona toate fișierele\".</string>
     <string name="all_files_permission_required">Permisiuni necesare pentru a accesa fișierele</string>
-    <string name="external_storage_permission_notice">TachiyomiJ2K necesită acces la toate fișierele din Android 11 pentru a descărca capitole, pentru a crea automat copii de rezervă, și pentru a citi seriile locale.
+    <string name="external_storage_permission_notice">Grayghost necesită acces la toate fișierele din Android 11 pentru a descărca capitole, pentru a crea automat copii de rezervă, și pentru a citi seriile locale.
 \n
 \nÎn ecranul următor, activați \"Allow access to manage all files\" (Permiteți accesul pentru a gestiona toate fișierele).</string>
     <string name="remove_all_downloads">Înlăturați toate descărcările\?</string>
@@ -701,7 +701,7 @@
     <string name="not_bookmarked">Fara semn de carte</string>
     <string name="show_outline_around_covers">Pune margini in jurul copertelor</string>
     <string name="notification_size_warning">Actulizarile masive descarca bateria mai rapid si sursele devin mai incete. Apasa pentru mai multe informatii.</string>
-    <string name="download_queue_size_warning">Atentie : actualizarile mari la gramada vor face sursele mai incete si pot/vor bloca Tachiyomi. Apasa pentru mai multe informatii.</string>
+    <string name="download_queue_size_warning">Atentie : actualizarile mari la gramada vor face sursele mai incete si pot/vor bloca Grayghost. Apasa pentru mai multe informatii.</string>
     <string name="scanlators">Scanlatori</string>
     <string name="getting_started_guide">Ghidul de inceput</string>
     <string name="local_invalid_format">Format de capitol invalid</string>

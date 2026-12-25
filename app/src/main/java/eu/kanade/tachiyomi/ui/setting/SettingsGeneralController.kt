@@ -38,6 +38,7 @@ class SettingsGeneralController : SettingsController() {
                         -1 -> R.string.library
                         -2 -> R.string.recents
                         -3 -> R.string.browse
+                        -4 -> R.string.reading_orders
                         else -> R.string.last_used_library_recents
                     }
                 entriesRes =
@@ -46,12 +47,13 @@ class SettingsGeneralController : SettingsController() {
                         R.string.library,
                         R.string.recents,
                         R.string.browse,
+                        R.string.reading_orders,
                     )
-                entryValues = (0 downTo -3).toList()
+                entryValues = (0 downTo -4).toList()
                 defaultValue = 0
                 customSelectedValue =
                     when (val value = preferences.startingTab().get()) {
-                        in -3..-1 -> value
+                        in -4..-1 -> value
                         else -> 0
                     }
 
@@ -62,11 +64,12 @@ class SettingsGeneralController : SettingsController() {
                             -1 -> R.string.library
                             -2 -> R.string.recents
                             -3 -> R.string.browse
+                            -4 -> R.string.reading_orders
                             else -> R.string.last_used_library_recents
                         }
                     customSelectedValue =
                         when (newValue) {
-                            in -3..-1 -> newValue as Int
+                            in -4..-1 -> newValue as Int
                             else -> 0
                         }
                     true

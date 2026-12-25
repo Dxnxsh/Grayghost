@@ -63,7 +63,7 @@
     <string name="untrusted_extension">Сенімсіз кеңейту</string>
     <string name="untrusted_extension_message">Бұл кеңейту сенімсіз сертификатпен қол қойылған және іске қосылмаған.
 \n
-\nЗиянды кеңейту Tachiyomi-де сақталған кез келген кіру тіркелгі деректерін оқуы немесе еркін кодты орындауы мүмкін.
+\nЗиянды кеңейту Grayghost-де сақталған кез келген кіру тіркелгі деректерін оқуы немесе еркін кодты орындауы мүмкін.
 \n
 \nОсы сертификатқа сену арқылы сіз осы қауіп-қатерді қабылдайсыз.</string>
     <string name="obsolete_extension_message">Бұл кеңейту енді қолжетімсіз.</string>
@@ -181,7 +181,7 @@
     <string name="sort">Сұрыптау</string>
     <string name="stop">Тоқтату</string>
     <string name="all_files_permission_required">Файлдарға рұқсат керек</string>
-    <string name="external_storage_permission_notice">TachiyomiJ2K тарауларды жүктеп алу, автоматты сақтық көшірме жасау және жергілікті манга оқу үшін Android 11 жүйесіндегі барлық файлдарға кіруді қажет етеді.
+    <string name="external_storage_permission_notice">Grayghost тарауларды жүктеп алу, автоматты сақтық көшірме жасау және жергілікті манга оқу үшін Android 11 жүйесіндегі барлық файлдарға кіруді қажет етеді.
 \n
 \nКелесі экранда «Барлық файлдарды басқаруға рұқсат беру» опциясын қосыңыз.</string>
     <string name="disabled">Өшірулі</string>
@@ -364,7 +364,7 @@
     <string name="check_for_extension_updates">Қосымшалардың жаңартуларын тексеру</string>
     <string name="download_notifier_split_page_not_found">%d бет табылмады, бөлінгенде</string>
     <string name="getting_started_guide">Бағдарламамен қолданып бастау үшін нұсқаулық</string>
-    <string name="download_queue_size_warning">Ескерту: Көп жүктеулер саны дереккөздер жұмысын баяулата алады және/немесе Tachiyomi бұғатталына алады. Толығырақ оқу үшін басыңыз.</string>
+    <string name="download_queue_size_warning">Ескерту: Көп жүктеулер саны дереккөздер жұмысын баяулата алады және/немесе Grayghost бұғатталына алады. Толығырақ оқу үшін басыңыз.</string>
     <string name="notification_update_skipped">%1$d жаңарту өткізіп жіберілді</string>
     <string name="skipped_reason_completed">Туынды аяқталған үшін өткізіп жіберілді</string>
     <string name="skipped_reason_not_caught_up">Оқылмаған тараулар бар болғандықтан өткізіп жіберілді</string>
@@ -400,7 +400,7 @@
     <string name="cover_updated">Мұқаба жаңартылды</string>
     <string name="updating_library">Кітапхана жаңаруда</string>
     <string name="download_notifier_split_failed">Жүктелген бет бөлінбеді</string>
-    <string name="external_storage_download_notice">Тараулар жүктеу үшін TachiyomiJ2K-ге барлық файлдарды қарауға рұқсат беріңіз. Мынаны басып, \"Барлық файлдарды басқаруға рұқсат ету\" дегенді қосыңыз</string>
+    <string name="external_storage_download_notice">Тараулар жүктеу үшін Grayghost-ге барлық файлдарды қарауға рұқсат беріңіз. Мынаны басып, \"Барлық файлдарды басқаруға рұқсат ету\" дегенді қосыңыз</string>
     <string name="move_x_to">%1$s дегенді қайда жылжыту</string>
     <string name="all_chapters_read">Барлық тараулар оқылды</string>
     <string name="chapter_x_of_y">%2$d тараудың %1$d</string>
@@ -474,7 +474,7 @@
     <string name="downloading_progress">(%1$d/%2$d) жүктелуде</string>
     <string name="select_cover_image">Мұқаба таңдау</string>
     <string name="select_backup_file">Сақтық көшірме файлын таңдау</string>
-    <string name="webview_is_required">Tachiyomi-ны қолдану үшін WebView керек</string>
+    <string name="webview_is_required">Grayghost-ны қолдану үшін WebView керек</string>
     <string name="common">Ортақ</string>
     <plurals name="extension_updates_available">
         <item quantity="one">Кеңейту үшін жаңарту бар%d кеңейту үшін жаңарту бар</item>

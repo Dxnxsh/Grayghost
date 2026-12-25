@@ -62,6 +62,9 @@ abstract class TrackService(
 
     abstract fun displayScore(track: Track): String
 
+    /** Address of [track] to open in a browser */
+    open fun webUrl(track: Track): String = track.tracking_url
+
     abstract suspend fun add(track: Track): Track
 
     abstract suspend fun update(

@@ -423,7 +423,7 @@
     <string name="by_update_date">بر اساس تاریخ آپلود</string>
     <string name="channel_errors">خطاها</string>
     <string name="landscape">افقی</string>
-    <string name="webview_is_required">WebView برای Tachiyomi مورد نیاز است</string>
+    <string name="webview_is_required">WebView برای Grayghost مورد نیاز است</string>
     <string name="no_pages_found">صفحه ای یافت نشد</string>
     <string name="name">نام</string>
     <string name="set_as_default">تنظیم به عنوان پیشفرض</string>
@@ -446,7 +446,7 @@
     <string name="clear_history_completed">سابقه پاک شد</string>
     <string name="clear_history_confirmation">آیا مطمئن هستید؟ تمام سابقه از دست خواهد رفت.</string>
     <string name="all_files_permission_required">اجازه دسترسی به فایل</string>
-    <string name="external_storage_permission_notice">تاچیومی J2K نیازمند دسترسی به همه فایل ها در اندوید 11 برای دانلود قسمت ها، ایجاد پشتیبان گیری خودکار، و خواندن مانگاهای محلی( مانگا های موجود در دستگاه شما) است.
+    <string name="external_storage_permission_notice">Grayghost نیازمند دسترسی به همه فایل ها در اندوید 11 برای دانلود قسمت ها، ایجاد پشتیبان گیری خودکار، و خواندن مانگاهای محلی( مانگا های موجود در دستگاه شما) است.
 \n
 \nدر صفحه بعدی، اجازه \"مجاز بودن دسترسی به مدیریت همه پرونده‌ها\" را بدهید.</string>
     <string name="pref_manage_notifications">مدیریت اعلان‌ها</string>
@@ -505,7 +505,7 @@
     <string name="split_tall_images">نصف کردن خودکار عکس های بلند</string>
     <string name="tap_zones">مناطق قابل لمس</string>
     <string name="category_cannot_be_blank">نام دسته نمی تواند خالی باشد</string>
-    <string name="external_storage_download_notice">TachiyomiJ2K برای دانلود فصل ها نیاز به دسترسی به همه فایل ها دارد. روی اینجا ضربه بزنید، سپس «Allow access to management all files» را فعال کنید.</string>
+    <string name="external_storage_download_notice">Grayghost برای دانلود فصل ها نیاز به دسترسی به همه فایل ها دارد. روی اینجا ضربه بزنید، سپس «Allow access to management all files» را فعال کنید.</string>
     <string name="updating_">در حال بروز رسانی %1$s</string>
     <string name="update_completed">به روز رسانی تکمیل شد</string>
     <string name="search_tips_show_periodically">نکات جستجو به صورت دوره ای نمایش داده می شود. برای جستجوی، پیشنهاد را به مدت طولانی فشار دهید.</string>
@@ -596,7 +596,7 @@
     <string name="hide_unread_badges">نشانه خوانده نشده را مخفی کن</string>
     <string name="notification_size_warning">به روز رسانی های بزرگ ممکن است باعث افزایش مصرف باطری و آهسته تر شدن منابع شود. برای اطلاعات بیشتر لمس کنید.</string>
     <string name="allow_notifications_recommended">برای این که کتابخانه شما همیشه به روز باشد، دست رسی دادن به علان ها پیشنهاد میشود.</string>
-    <string name="download_queue_size_warning">هشدار: حجم زیاد بارگیری ممکن است باعث اهسته تر شدن سرعت ویا مسدود کردن Tachiyomi از منبع شود. برای اطلاعات بیشتر لمس کنید.</string>
+    <string name="download_queue_size_warning">هشدار: حجم زیاد بارگیری ممکن است باعث اهسته تر شدن سرعت ویا مسدود کردن Grayghost از منبع شود. برای اطلاعات بیشتر لمس کنید.</string>
     <string name="by_series">بر اساس مجموعه ها</string>
     <string name="skipped_reason_not_always_update">به دلیل این که این مجموعه نیازی به به روز رسانی نداشت رد شد</string>
     <string name="group_chapters_together">چپتر ها را باهم گروه بندی کن</string>
@@ -729,7 +729,7 @@
     <string name="ext_revoke_trust">لغو افزونه‌های ناشناخته‌ مورد اعتماد</string>
     <string name="open_source_repo">مخزن متن‌باز</string>
     <string name="action_add_repo">افزودن فروشگاه</string>
-    <string name="action_add_repo_message">فروشگاه‌های بیشتری به Tachiyomi اضافه کنید. باید شامل آدرس فایل فهرست فروشگاه باشد</string>
+    <string name="action_add_repo_message">فروشگاه‌های بیشتری به Grayghost اضافه کنید. باید شامل آدرس فایل فهرست فروشگاه باشد</string>
     <string name="extension_repos">فروشگاه‌های افزونه</string>
     <plurals name="num_repos">
         <item quantity="one">%d فروشگاه</item>

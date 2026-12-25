@@ -692,7 +692,7 @@
     <string name="enable">Etkinleştir</string>
     <string name="change">Değiştir</string>
     <string name="clear_filters">Filtreleri temizle</string>
-    <string name="webview_is_required">WebView, Tachiyomi için gereklidir</string>
+    <string name="webview_is_required">WebView, Grayghost için gereklidir</string>
     <string name="disabled">Devre dışı</string>
     <string name="doh">HTTPS üzerinden DNS</string>
     <string name="pauses_reading_history">Okuma geçmişini duraklatır</string>
@@ -771,8 +771,8 @@
     <string name="could_not_install_extension">Uzantı yüklenemedi</string>
     <string name="global_updates">Genel güncellemeler</string>
     <string name="show_number_of_items">Öge sayısını göster</string>
-    <string name="external_storage_download_notice">TachiyomiJ2K\'in, bölümleri indirmek için tüm dosyalara erişmesi gerekir. Buraya dokunun, ardından \"Tüm dosyaları yönetmek için erişime izin ver\"i etkinleştirin</string>
-    <string name="external_storage_permission_notice">TachiyomiJ2K\'in, bölümleri indirmek, otomatik yedeklemeler oluşturmak ve yerel dizileri okumak için Android 11\'deki tüm dosyalara erişimesi gerekir.
+    <string name="external_storage_download_notice">Grayghost\'in, bölümleri indirmek için tüm dosyalara erişmesi gerekir. Buraya dokunun, ardından \"Tüm dosyaları yönetmek için erişime izin ver\"i etkinleştirin</string>
+    <string name="external_storage_permission_notice">Grayghost\'in, bölümleri indirmek, otomatik yedeklemeler oluşturmak ve yerel dizileri okumak için Android 11\'deki tüm dosyalara erişimesi gerekir.
 \n
 \nBir sonraki ekranda, \"Tüm dosyaları yönetmek için erişime izin ver\" seçeneğini etkinleştirin</string>
     <string name="all_files_permission_required">Dosya izinleri gerekli</string>
@@ -857,7 +857,7 @@
     <string name="ext_installer_shizuku_stopped">Shizuku çalışmıyor</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Uzantı kurucusu olarak kullanmak için Shizuku\'yu kurun ve başlatın.</string>
     <string name="every_3_days">3 günde bir</string>
-    <string name="download_queue_size_warning">Uyarı: Büyük toplu indirmeler kaynakların yavaşlamasına ve/veya Tachiyomi\'yi engellemesine neden olabilir. Daha çok öğrenmek için dokunun.</string>
+    <string name="download_queue_size_warning">Uyarı: Büyük toplu indirmeler kaynakların yavaşlamasına ve/veya Grayghost\'yi engellemesine neden olabilir. Daha çok öğrenmek için dokunun.</string>
     <string name="lime_time">Limon Zamanı</string>
     <string name="save_chapters_as_cbz">CBZ arşivi olarak kaydet</string>
     <string name="publishing_finished">Yayımı tamamlandı</string>
@@ -1042,7 +1042,7 @@
     <string name="delete_repo_confirmation">\"%s\" deposunu silmek istiyor musunuz?</string>
     <string name="url_not_set_click_again">Depo URL\'si ayarlanmadı, lütfen URL\'yi düzenleyin</string>
     <string name="open_source_repo">Açık kaynaklı depo</string>
-    <string name="action_add_repo_message">Tachiyomi\'ye ek depolar ekleyin. Bu, \"index.min.json\" ile biten bir URL olmalıdır</string>
+    <string name="action_add_repo_message">Grayghost\'ye ek depolar ekleyin. Bu, \"index.min.json\" ile biten bir URL olmalıdır</string>
     <string name="extension_repos">Uzantı depoları</string>
     <string name="error_repo_exists">Bu depo zaten var!</string>
     <string name="snack_repo_deleted">Depo silindi</string>

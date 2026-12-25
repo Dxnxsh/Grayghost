@@ -157,8 +157,9 @@ class DownloadManager(
         manga: Manga,
         chapters: List<Chapter>,
         autoStart: Boolean = true,
+        isReadAhead: Boolean = false,
     ) {
-        downloader.queueChapters(manga, chapters, autoStart)
+        downloader.queueChapters(manga, chapters, autoStart, isReadAhead)
     }
 
     /**

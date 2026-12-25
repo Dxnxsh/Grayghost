@@ -23,6 +23,7 @@ import eu.kanade.tachiyomi.data.image.coil.removeCoverFromMemory
 import eu.kanade.tachiyomi.data.library.CustomMangaManager
 import eu.kanade.tachiyomi.data.library.LibraryUpdateJob
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
+import eu.kanade.tachiyomi.data.track.ChapterSyncTrackService
 import eu.kanade.tachiyomi.data.track.EnhancedTrackService
 import eu.kanade.tachiyomi.data.track.TrackManager
 import eu.kanade.tachiyomi.data.track.TrackService
@@ -968,6 +969,10 @@ class MangaDetailsPresenter(
                         }
                 asyncList.awaitAll()
                 fetchTracks()
+                // Chapters may have been read or moved on elsewhere
+                if (trackList.any { it.track != null && it.service is ChapterSyncTrackService }) {
+                    fetchChapters(andTracking = false)
+                }
             }
         }
     }
@@ -1015,6 +1020,7 @@ class MangaDetailsPresenter(
                     }
                 }
                 fetchTracks()
+                if (service is ChapterSyncTrackService) fetchChapters(andTracking = false)
             }
         }
     }

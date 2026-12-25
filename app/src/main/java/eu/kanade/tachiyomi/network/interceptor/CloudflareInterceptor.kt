@@ -24,6 +24,7 @@ class CloudflareInterceptor(
     defaultUserAgentProvider: () -> String,
 ) : WebViewInterceptor(context, defaultUserAgentProvider) {
     private val executor = ContextCompat.getMainExecutor(context)
+    private val gate = ChallengeGate()
 
     override fun shouldIntercept(response: Response): Boolean {
         // Check if Cloudflare anti-bot is on
@@ -37,12 +38,14 @@ class CloudflareInterceptor(
     ): Response {
         try {
             response.close()
-            cookieManager.remove(request.url, COOKIE_NAMES, 0)
-            val oldCookie =
-                cookieManager
-                    .get(request.url)
-                    .firstOrNull { it.name == "cf_clearance" }
-            resolveWithWebView(request, oldCookie)
+            gate.pass(request.url.host, response.sentRequestAtMillis, { chain.call().isCanceled() }) {
+                cookieManager.remove(request.url, COOKIE_NAMES, 0)
+                val oldCookie =
+                    cookieManager
+                        .get(request.url)
+                        .firstOrNull { it.name == "cf_clearance" }
+                resolveWithWebView(request, oldCookie)
+            }
 
             return chain.proceed(request)
             // Because OkHttp's enqueue only handles IOExceptions, wrap the exception so that

@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.models.Category
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.data.preference.asImmediateFlowIn
+import eu.kanade.tachiyomi.util.storage.DiskUtil
 import eu.kanade.tachiyomi.util.system.withOriginalWidth
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
@@ -145,6 +146,11 @@ class SettingsDownloadController : SettingsController() {
                     entryValues = listOf(0, 2, 3, 5, 10)
                 }
                 infoPreference(R.string.download_ahead_info)
+                switchPreference {
+                    bindTo(preferences.downloadNextWhileReading())
+                    titleRes = R.string.download_next_while_reading
+                    summaryRes = R.string.download_next_while_reading_summary
+                }
             }
 
             preferenceCategory {
@@ -228,7 +234,7 @@ class SettingsDownloadController : SettingsController() {
         private fun getExternalDirs(): List<File> {
             val defaultDir =
                 Environment.getExternalStorageDirectory().absolutePath +
-                    File.separator + activity.resources?.getString(R.string.app_name) +
+                    File.separator + DiskUtil.appFolderName(activity) +
                     File.separator + "downloads"
 
             return mutableListOf(File(defaultDir)) +

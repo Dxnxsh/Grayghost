@@ -176,7 +176,7 @@
         android:layout_marginStart="16dp"
         android:layout_marginEnd="8dp"
         app:layout_constraintHorizontal_bias="0.0"
-        app:layout_constraintBottom_toTopOf="@id/manga_summary_label"
+        app:layout_constraintBottom_toTopOf="@+id/reading_order_line"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/bottom_line">
@@ -219,6 +219,32 @@
     </com.google.android.material.button.MaterialButtonGroup>
 
     <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/reading_order_line"
+        style="?textAppearanceBodySecondary"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:background="?attr/selectableItemBackground"
+        android:drawablePadding="8dp"
+        android:ellipsize="end"
+        android:gravity="center_vertical"
+        android:maxLines="2"
+        android:minHeight="48dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:textColor="?attr/colorPrimary"
+        android:textIsSelectable="false"
+        android:visibility="gone"
+        app:drawableStartCompat="@drawable/ic_format_list_numbered_24dp"
+        app:drawableTint="?attr/colorPrimary"
+        app:layout_constraintBottom_toTopOf="@id/manga_summary_label"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/button_layout"
+        tools:text="In Absolute Universe · 44 of 100 read"
+        tools:visibility="visible" />
+
+    <com.google.android.material.textview.MaterialTextView
         android:id="@+id/manga_summary_label"
         style="?textAppearanceTitleSmall"
         android:layout_width="wrap_content"
@@ -230,7 +256,7 @@
         android:textIsSelectable="false"
         android:textSize="17sp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/button_layout"
+        app:layout_constraintTop_toBottomOf="@id/reading_order_line"
         tools:text="About this manga" />
 
     <TextView

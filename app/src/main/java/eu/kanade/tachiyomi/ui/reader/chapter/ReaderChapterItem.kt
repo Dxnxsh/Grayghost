@@ -18,6 +18,8 @@ class ReaderChapterItem(
     val chapter: Chapter,
     val manga: Manga,
     val isCurrent: Boolean,
+    /** Its name in the reading order that is being read */
+    val listTitle: String? = null,
 ) : AbstractItem<ReaderChapterItem.ViewHolder>(),
     Chapter by chapter {
     val preferences: PreferencesHelper by injectLazy()
@@ -46,7 +48,7 @@ class ReaderChapterItem(
             val chapterColor = ChapterUtil.chapterColor(itemView.context, item.chapter)
 
             binding.chapterTitle.text =
-                item.preferredChapterName(itemView.context, manga, item.preferences)
+                item.listTitle ?: item.preferredChapterName(itemView.context, manga, item.preferences)
 
             val statuses = mutableListOf<String>()
             ChapterUtil.relativeDate(item)?.let { statuses.add(it) }

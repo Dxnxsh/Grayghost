@@ -7,10 +7,23 @@ import android.os.StatFs
 import androidx.core.content.ContextCompat
 import androidx.core.os.EnvironmentCompat
 import com.hippo.unifile.UniFile
+import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.util.lang.Hash
 import java.io.File
 
 object DiskUtil {
+    /** What the app was called before, and so the name of its folder on devices that had it */
+    private const val OLD_APP_FOLDER = "J2K BatCave"
+
+    /**
+     * Name of the app's folder in [storage], for downloads and backups. A folder from before the app
+     * got its present name stays in use, as its downloads would be lost to the app otherwise.
+     */
+    fun appFolderName(
+        context: Context,
+        storage: File = Environment.getExternalStorageDirectory(),
+    ): String = if (File(storage, OLD_APP_FOLDER).isDirectory) OLD_APP_FOLDER else context.getString(R.string.app_name)
+
     fun hashKeyForDisk(key: String): String = Hash.md5(key)
 
     fun getDirectorySize(f: File): Long {

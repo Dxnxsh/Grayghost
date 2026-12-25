@@ -3,7 +3,7 @@
     <string name="obsolete_extension_message">Esta extensión xa non está dispoñible.</string>
     <string name="untrusted_extension_message">Esta extensión foi firmada non un certificado non confiable e non foi activada
 \n
-\nUnha extensión maliciosa podería ler calquera credencial de inicio de sesión gardado en Tachiyomi ou executar código arbitrario.
+\nUnha extensión maliciosa podería ler calquera credencial de inicio de sesión gardado en Grayghost ou executar código arbitrario.
 \n
 \nConfiando neste certificado aceptas estes riscos.</string>
     <string name="untrusted_extension">Extensión non confiable</string>
@@ -25,8 +25,8 @@
     <string name="browse">Explorar</string>
     <string name="manhwa">Manhwa</string>
     <string name="manga">Manga</string>
-    <string name="app_short_name" translatable="false">TachiJ2K</string>
-    <string name="app_name" translatable="false">TachiyomiJ2K</string>
+    <string name="app_short_name" translatable="false">Grayghost</string>
+    <string name="app_name" translatable="false">Grayghost</string>
     <string name="webtoon">Webtoon</string>
     <string name="unread">Non lidos</string>
     <string name="bookmarked">Gardado nos marcadores</string>
@@ -232,12 +232,12 @@
         <item quantity="one">¿Borrar %1$d capítulo descargado\?</item>
         <item quantity="other">¿Borrar %1$d capítulos descargados\?</item>
     </plurals>
-    <string name="external_storage_permission_notice">TachiyomiJ2K require acceso a tódolos arquivos de Android 11 para descargar capítulos, facer copias de seguridade automáticas e ler manga en local.
+    <string name="external_storage_permission_notice">Grayghost require acceso a tódolos arquivos de Android 11 para descargar capítulos, facer copias de seguridade automáticas e ler manga en local.
 \n
 \nNa seguinte pantalla, marca \"Permitir acceso á xestión de tódolos arquivos.\"</string>
     <string name="all_files_permission_required">Requírense permisos de arquivo</string>
     <string name="not_bookmarked">Non gardado nos marcadores</string>
-    <string name="external_storage_download_notice">TachiyomiJ2K require acceso a tódolos arquivos para descargar capítulos, Preme eiquí, e despóis marca \"Permitir acceso á xestión de tódolos arquivos.\"</string>
+    <string name="external_storage_download_notice">Grayghost require acceso a tódolos arquivos para descargar capítulos, Preme eiquí, e despóis marca \"Permitir acceso á xestión de tódolos arquivos.\"</string>
     <string name="author">Autor</string>
     <string name="move_x_to">Move %1$s a…</string>
     <string name="select_inverse">Selección inversa</string>
@@ -333,7 +333,7 @@
     <string name="no_description">Sen descripción</string>
     <string name="category_is_empty">A categoría está baleira</string>
     <string name="local">Local</string>
-    <string name="download_queue_size_warning">Advertencia: As baixadas grandes poden facer que as fontes se volvan máis lentas e/ou bloqueen Tachiyomi. Preme para saber máis.</string>
+    <string name="download_queue_size_warning">Advertencia: As baixadas grandes poden facer que as fontes se volvan máis lentas e/ou bloqueen Grayghost. Preme para saber máis.</string>
     <string name="skipped_reason_not_always_update">Omitiuse porque esta serie non require actualizarse</string>
     <string name="pref_update_only_started">Que non foran comezadas</string>
     <string name="local_invalid_format">Formato de capítulo non válido</string>
@@ -433,7 +433,7 @@
     <string name="read_duration">Tempo de lectura</string>
     <string name="failed_to_bypass_cloudflare">Non se puido evitar Cloudflare</string>
     <string name="please_update_webview">Actualiza a aplicación de WebView para mellorar a compatibilidade</string>
-    <string name="webview_is_required">Tachiyomi necesita WebView</string>
+    <string name="webview_is_required">Grayghost necesita WebView</string>
     <string name="appwidget_updates_description">Ver os elementos da biblioteca actualizados recentemente</string>
     <string name="appwidget_unavailable_locked">O widget non está dispoñible cando está activo o bloqueo da aplicación</string>
     <string name="common">Xeral</string>

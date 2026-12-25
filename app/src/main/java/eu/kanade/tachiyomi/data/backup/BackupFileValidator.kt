@@ -30,7 +30,7 @@ class BackupFileValidator(
                 throw IllegalStateException(e)
             }
 
-        if (backup.backupManga.isEmpty()) {
+        if (backup.backupManga.isEmpty() && backup.backupReadingOrders?.isEmpty() != false) {
             throw IllegalStateException(context.getString(R.string.backup_has_no_manga))
         }
 

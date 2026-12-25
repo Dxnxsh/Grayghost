@@ -549,7 +549,7 @@
     <string name="beta">BETA</string>
     <string name="added_to_">Adicionado em %1$s</string>
     <string name="add_to_">Adicionar em %1$s</string>
-    <string name="webview_is_required">A WebView é necessária para o Tachiyomi</string>
+    <string name="webview_is_required">A WebView é necessária para o Grayghost</string>
     <plurals name="after_minutes">
         <item quantity="one">Após %1$s minuto</item>
         <item quantity="many">Após %1$s minutos</item>
@@ -852,8 +852,8 @@
     <string name="by_chapter_number">Por número do capítulo</string>
     <string name="by_source_order">Pela ordem da fonte</string>
     <string name="not_bookmarked">Não foi marcado</string>
-    <string name="external_storage_download_notice">TachiyomiJ2K requer o acesso total aos ficheiros para descarregar os capítulos. Clique aqui, então ative \"Permitir o acesso para gerir todos os ficheiros\"</string>
-    <string name="external_storage_permission_notice">TachiyomiJ2K requer acesso a todos os ficheiros no Android 11 para transferir capítulos, criar cópias de segurança automáticas e ler mangas locais.
+    <string name="external_storage_download_notice">Grayghost requer o acesso total aos ficheiros para descarregar os capítulos. Clique aqui, então ative \"Permitir o acesso para gerir todos os ficheiros\"</string>
+    <string name="external_storage_permission_notice">Grayghost requer acesso a todos os ficheiros no Android 11 para transferir capítulos, criar cópias de segurança automáticas e ler mangas locais.
 \n
 \nNo próximo ecrã, ative \"Permitir acesso de gestão de todos os ficheiros.\"</string>
     <string name="all_files_permission_required">Permissões de ficheiro necessárias</string>
@@ -892,7 +892,7 @@
     <string name="log_out">Terminar sessão</string>
     <string name="log_out_from_">Terminar sessão em %1$s\?</string>
     <string name="every_3_days">A cada 3 dias</string>
-    <string name="download_queue_size_warning">Aviso: downloads grandes em massa podem levar as fontes a ficarem lentas e/ou começarem a bloquear o Tachiyomi. Toque para saber mais.</string>
+    <string name="download_queue_size_warning">Aviso: downloads grandes em massa podem levar as fontes a ficarem lentas e/ou começarem a bloquear o Grayghost. Toque para saber mais.</string>
     <string name="ext_installer_shizuku_stopped">O Shizuku não está em execução</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Instale e inicie o Shizuku para utilizá-lo como o instalador de extensões.</string>
     <string name="help_translate">Ajude a traduzir</string>
@@ -1097,7 +1097,7 @@
     <string name="create_folders_by_manga_title">Criar pastas de acordo com os títulos dos manga</string>
     <string name="source_settings">Definições de fontes</string>
     <string name="ext_installer_summary">Permite que extensões sejam instaladas sem ação do utilizador e autoriza atualizações automáticas para dispositivos com Android 12</string>
-    <string name="action_add_repo_message">Adicionar repositórios adicionais ao Tachiyomi. Devem ser URL que terminam com \"index.min.json\"</string>
+    <string name="action_add_repo_message">Adicionar repositórios adicionais ao Grayghost. Devem ser URL que terminam com \"index.min.json\"</string>
     <string name="extension_repos">Repositórios de extensões</string>
     <string name="repo_cannot_be_blank">O nome do repositório não pode ficar vazio</string>
     <string name="confirm_repo_deletion">Eliminar repositório</string>

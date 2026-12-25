@@ -25,6 +25,9 @@ class LibraryBadgesView
             binding.languageBadge.bindToPreference(preferences.languageBadge()) {
                 controller?.presenter?.requestLanguageBadgesUpdate()
             }
+            binding.sourceBadge.bindToPreference(preferences.sourceBadge()) {
+                controller?.presenter?.requestSourceBadgesUpdate()
+            }
             binding.showNumberOfItems.bindToPreference(preferences.categoryNumberOfItems())
         }
     }

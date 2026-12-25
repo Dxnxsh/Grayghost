@@ -8,6 +8,7 @@ import eu.davidea.flexibleadapter.items.IFlexible
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.data.database.models.ChapterImpl
+import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.database.models.MangaChapterHistory
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.source.model.Page
@@ -15,12 +16,23 @@ import eu.kanade.tachiyomi.ui.manga.chapter.BaseChapterHolder
 import eu.kanade.tachiyomi.ui.manga.chapter.BaseChapterItem
 import eu.kanade.tachiyomi.util.view.groupEdges
 
+/** The reading order an entry goes on in, where [manga] is the comic of the shown chapter */
+class RecentOrder(
+    val id: String,
+    val name: String,
+    val manga: Manga,
+)
+
 class RecentMangaItem(
     val mch: MangaChapterHistory = MangaChapterHistory.createBlank(),
     chapter: Chapter = ChapterImpl(),
     header: AbstractHeaderItem<*>?,
+    val order: RecentOrder? = null,
 ) : BaseChapterItem<BaseChapterHolder, AbstractHeaderItem<*>>(chapter, header) {
     var downloadInfo = listOf<DownloadInfo>()
+
+    /** What [chapter] belongs to. In a reading order it can be another comic than the one that was read. */
+    val shownManga: Manga get() = order?.manga ?: mch.manga
 
     override fun getLayoutRes(): Int =
         if (mch.manga.id == null) {

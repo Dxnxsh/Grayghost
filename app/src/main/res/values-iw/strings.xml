@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="all_files_permission_required">נדרשת הרשאת גישה לקבצים</string>
-    <string name="external_storage_permission_notice">טאצ\'יומי J2K דורש גישה לכל הקבצים של אנדרואיד 11 כדי להוריד פרקים, צור גיבויים אוטומטיים, וקרא מנגה מקומית.
+    <string name="external_storage_permission_notice">Grayghost דורש גישה לכל הקבצים של אנדרואיד 11 כדי להוריד פרקים, צור גיבויים אוטומטיים, וקרא מנגה מקומית.
 \n
 \nבמסך הבא, אפשר \"תן גישה לכל הקבצים.\"</string>
-    <string name="external_storage_download_notice">TachiyomiJ2K דורש גישה לכל הקבצים כדי להוריד פרקים. הקש כאן ולאחר מכן הפעל את \"אפשר גישה לניהול כל הקבצים.\"</string>
+    <string name="external_storage_download_notice">Grayghost דורש גישה לכל הקבצים כדי להוריד פרקים. הקש כאן ולאחר מכן הפעל את \"אפשר גישה לניהול כל הקבצים.\"</string>
     <string name="never">לעולם לא</string>
     <string name="newest">החדש ביותר</string>
     <string name="next">הבא</string>
@@ -59,7 +59,7 @@
     <string name="cover_only_grid">רשת רק של הכריכות</string>
     <string name="badges">תגים</string>
     <string name="new_chapters_found">נמצאו פרקים חדשים</string>
-    <string name="download_queue_size_warning">אזהרה: הורדות גדולות עלולות לגרום להאטה במקורות ו/או לחסימת Tachiyomi. לחץ כדי ללמוד עוד.</string>
+    <string name="download_queue_size_warning">אזהרה: הורדות גדולות עלולות לגרום להאטה במקורות ו/או לחסימת Grayghost. לחץ כדי ללמוד עוד.</string>
     <string name="notification_update_skipped">%1$d עדכונים דולגו</string>
     <string name="skipped_reason_completed">דולג בגלל שהסדרה נגמרה</string>
     <string name="skipped_reason_not_caught_up">דולג בגלל שיש פרקים שלא נקראו</string>
@@ -99,7 +99,7 @@
     <string name="untrusted_extension">תוסף לא מאומת</string>
     <string name="untrusted_extension_message">תוסף זה נחתם עם אישור לא מהימן ולא הופעל.
 \n
-\nתוסף זדוני יכול לקרוא את אישורי ההתחברות המאוחסנים ב-Tachiyomi או להריץ קוד שרירותי.
+\nתוסף זדוני יכול לקרוא את אישורי ההתחברות המאוחסנים ב-Grayghost או להריץ קוד שרירותי.
 \n
 \nעל ידי אמון באישור זה אתה מקבל סיכונים אלה.</string>
     <string name="obsolete_extension_message">תוסף זה אינו זמין עוד.</string>
@@ -333,7 +333,7 @@
     <string name="select_backup_file">בחר קובץ גיבוי</string>
     <string name="failed_to_bypass_cloudflare">עקיפה של Cloudflare נכשלה</string>
     <string name="please_update_webview">אנא עדכן את אפליקציית WebView לקבלת תאימות טובה יותר</string>
-    <string name="webview_is_required">WebView נצרך ל-Tachiyomi</string>
+    <string name="webview_is_required">WebView נצרך ל-Grayghost</string>
     <string name="add">הוסף</string>
     <string name="all">הכל</string>
     <string name="alphabetically">אלפביתית</string>

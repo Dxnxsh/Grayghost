@@ -9,11 +9,18 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlin.math.roundToInt
 
+private const val READ_AHEAD_PAGES = 2
+
 class Download(
     val source: HttpSource,
     val manga: Manga,
     val chapter: Chapter,
+    /** Fetched by itself while the chapter before it is read, so it goes easy on the source. */
+    val isReadAhead: Boolean = false,
 ) {
+    /** How many pages are downloaded at once, given the user's [preferred] number. */
+    fun pagesAtOnce(preferred: Int): Int = if (isReadAhead) preferred.coerceAtMost(READ_AHEAD_PAGES) else preferred
+
     var pages: List<Page>? = null
 
     val totalProgress: Int

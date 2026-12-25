@@ -106,6 +106,7 @@ import eu.kanade.tachiyomi.ui.manga.MangaDetailsController
 import eu.kanade.tachiyomi.ui.more.AboutController
 import eu.kanade.tachiyomi.ui.more.OverflowDialog
 import eu.kanade.tachiyomi.ui.more.stats.StatsController
+import eu.kanade.tachiyomi.ui.readingorder.ReadingOrdersController
 import eu.kanade.tachiyomi.ui.recents.RecentsController
 import eu.kanade.tachiyomi.ui.recents.RecentsViewType
 import eu.kanade.tachiyomi.ui.security.SecureActivityDelegate
@@ -552,6 +553,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                 when (router.backstack.firstOrNull()?.controller) {
                     is RecentsController -> R.id.nav_recents
                     is BrowseController -> R.id.nav_browse
+                    is ReadingOrdersController -> R.id.nav_orders
                     else -> R.id.nav_library
                 }
         }
@@ -611,6 +613,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                     when (id) {
                         R.id.nav_library -> LibraryController()
                         R.id.nav_recents -> RecentsController()
+                        R.id.nav_orders -> ReadingOrdersController()
                         else -> BrowseController()
                     },
                     id,
@@ -894,6 +897,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         when (router.backstack.firstOrNull()?.controller) {
             is RecentsController -> R.id.nav_recents
             is BrowseController -> R.id.nav_browse
+            is ReadingOrdersController -> R.id.nav_orders
             else -> R.id.nav_library
         }
 
@@ -1421,6 +1425,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         if (this is SearchActivity || !isBindingInitialized) return
         val tabId = currentTabId()
         if (tabId != R.id.nav_browse &&
+            tabId != R.id.nav_orders &&
             preferences.startingTab().get() >= 0
         ) {
             preferences.startingTab().set(
@@ -1438,6 +1443,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             0, -1 -> R.id.nav_library
             1, -2 -> R.id.nav_recents
             -3 -> R.id.nav_browse
+            -4 -> R.id.nav_orders
             else -> R.id.nav_library
         }
 

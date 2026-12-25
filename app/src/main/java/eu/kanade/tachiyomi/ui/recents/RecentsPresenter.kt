@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.recents
 
+import eu.davidea.flexibleadapter.items.AbstractHeaderItem
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.models.Chapter
@@ -14,6 +15,11 @@ import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.data.download.model.DownloadQueue
 import eu.kanade.tachiyomi.data.library.LibraryUpdateJob
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
+import eu.kanade.tachiyomi.data.readingorder.IssueState
+import eu.kanade.tachiyomi.data.readingorder.OrderDetails
+import eu.kanade.tachiyomi.data.readingorder.OrderHistory
+import eu.kanade.tachiyomi.data.readingorder.OrderLibrary
+import eu.kanade.tachiyomi.data.readingorder.issueAfter
 import eu.kanade.tachiyomi.source.SourceManager
 import eu.kanade.tachiyomi.ui.base.presenter.BaseCoroutinePresenter
 import eu.kanade.tachiyomi.util.chapter.ChapterFilter
@@ -23,7 +29,9 @@ import eu.kanade.tachiyomi.util.system.executeOnIO
 import eu.kanade.tachiyomi.util.system.launchIO
 import eu.kanade.tachiyomi.util.system.launchUI
 import eu.kanade.tachiyomi.util.system.toast
+import eu.kanade.tachiyomi.util.system.withIOContext
 import eu.kanade.tachiyomi.util.system.withUIContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.drop
@@ -31,6 +39,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import timber.log.Timber
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.text.SimpleDateFormat
@@ -301,14 +310,14 @@ class RecentsPresenter(
         }
 
         if (query != oldQuery) return
-        val mangaList =
+        val foundList =
             cReading
                 .distinctBy {
                     if (query.isEmpty() && viewType.isAll) it.manga.id else it.chapter.id
                 }.filter { mch ->
                     if (updatePageCount && !isOnFirstPage && query.isEmpty()) {
                         if (viewType.isAll) {
-                            recentItems.none { mch.manga.id == it.mch.manga.id }
+                            recentItems.none { mch.manga.id == it.mch.manga.id || mch.manga.id == it.shownManga.id }
                         } else {
                             recentItems.none { mch.chapter.id == it.mch.chapter.id }
                         }
@@ -316,58 +325,86 @@ class RecentsPresenter(
                         true
                     }
                 }
+        val places =
+            if (limit == -1 && !viewType.isUpdates) {
+                findOrders(foundList, updatePageCount, isSearch = query.isNotEmpty())
+            } else {
+                OrderPlaces()
+            }
+        val mangaList = places.entries ?: foundList
         val chaptersByManga =
             db
                 .getChapters(mangaList.mapNotNull { it.manga.id }.distinct())
                 .executeOnIO()
                 .groupBy { it.manga_id }
         val pairs: List<Pair<MangaChapterHistory, Chapter>> =
-            mangaList.mapNotNull {
-                val mangaChapters = chaptersByManga[it.manga.id].orEmpty()
-                val chapter: Chapter? =
-                    when {
-                        // If the chapter is read in history/all or this mch is for a newly added manga
-                        (it.chapter.read && !viewType.isUpdates) || it.chapter.id == null -> {
-                            val unreadChapterIsAlreadyInList by lazy {
-                                val fIndex = mangaList.indexOfFirst { item -> item.manga.id == it.manga.id }
-                                (
-                                    updatePageCount && recentItems.any { item -> item.mch.manga.id == it.manga.id }
-                                ) ||
-                                    fIndex < mangaList.indexOf(it)
-                            }
-                            if (viewType.isHistory && unreadChapterIsAlreadyInList) {
-                                it.chapter
-                            } else {
-                                val nextChapter =
-                                    getNextChapter(it.manga, mangaChapters)
-                                        ?: if (showRead && it.chapter.id != null) it.chapter else null
-                                if (viewType.isHistory &&
-                                    nextChapter?.id != null &&
-                                    nextChapter.id != it.chapter.id
-                                ) {
-                                    it.extraChapters = listOf(ChapterHistory(it.chapter, it.history)) +
-                                        it.extraChapters
+            mangaList
+                .mapNotNull {
+                    val mangaChapters = chaptersByManga[it.manga.id].orEmpty()
+                    val chapter: Chapter? =
+                        when {
+                            places.nextOf(it) != null -> {
+                                val next = places.nextOf(it)!!.second
+                                if (viewType.isHistory && next.id != it.chapter.id) {
+                                    it.extraChapters = listOf(ChapterHistory(it.chapter, it.history)) + it.extraChapters
                                 }
-                                nextChapter
+                                next
                             }
+                            // If the chapter is read in history/all or this mch is for a newly added manga
+                            (it.chapter.read && !viewType.isUpdates) || it.chapter.id == null -> {
+                                val unreadChapterIsAlreadyInList by lazy {
+                                    val fIndex = mangaList.indexOfFirst { item -> item.manga.id == it.manga.id }
+                                    (
+                                        updatePageCount && recentItems.any { item -> item.mch.manga.id == it.manga.id }
+                                    ) ||
+                                        fIndex < mangaList.indexOf(it)
+                                }
+                                if (viewType.isHistory && unreadChapterIsAlreadyInList) {
+                                    it.chapter
+                                } else {
+                                    val nextChapter =
+                                        getNextChapter(it.manga, mangaChapters)
+                                            ?: if (showRead && it.chapter.id != null) it.chapter else null
+                                    if (viewType.isHistory && nextChapter?.id in places.shownIds) {
+                                        // It is there already, as what comes next in a reading order
+                                        it.chapter
+                                    } else {
+                                        if (viewType.isHistory &&
+                                            nextChapter?.id != null &&
+                                            nextChapter.id != it.chapter.id
+                                        ) {
+                                            it.extraChapters = listOf(ChapterHistory(it.chapter, it.history)) +
+                                                it.extraChapters
+                                        }
+                                        nextChapter
+                                    }
+                                }
+                            }
+                            // if in all view type and mch is a newly updated item
+                            it.history.id == null && !viewType.isUpdates -> {
+                                getFirstUpdatedChapter(it.manga, it.chapter, mangaChapters)
+                                    ?: if ((showRead && it.chapter.id != null)) it.chapter else null
+                            }
+                            else -> it.chapter
                         }
-                        // if in all view type and mch is a newly updated item
-                        it.history.id == null && !viewType.isUpdates -> {
-                            getFirstUpdatedChapter(it.manga, it.chapter, mangaChapters)
-                                ?: if ((showRead && it.chapter.id != null)) it.chapter else null
+                    if (chapter == null) {
+                        if ((query.isNotEmpty() || !viewType.isAll) && it.chapter.id != null) {
+                            Pair(it, it.chapter)
+                        } else {
+                            null
                         }
-                        else -> it.chapter
-                    }
-                if (chapter == null) {
-                    if ((query.isNotEmpty() || !viewType.isAll) && it.chapter.id != null) {
-                        Pair(it, it.chapter)
                     } else {
-                        null
+                        Pair(it, chapter)
                     }
-                } else {
-                    Pair(it, chapter)
+                }.filter { (mch, chapter) ->
+                    // Not twice, when it is new and also next in a reading order
+                    !viewType.isAll || chapter.id !in places.shownIds || places.nextOf(mch) != null
                 }
-            }
+
+        fun item(
+            pair: Pair<MangaChapterHistory, Chapter>,
+            header: AbstractHeaderItem<*>?,
+        ) = RecentMangaItem(pair.first, pair.second, header, places.orderOf(pair.first, pair.second))
         val newItems =
             if (query.isEmpty() && !isUngrouped) {
                 val nChaptersItems =
@@ -384,14 +421,14 @@ class RecentsPresenter(
                             }
                         }.take(4)
                         .map {
-                            RecentMangaItem(it.first, it.second, newChaptersHeader)
+                            item(it, newChaptersHeader)
                         }.toMutableList()
                 val cReadingItems =
                     pairs
                         .filter { it.first.history.id != null }
                         .take(9 - nChaptersItems.size)
                         .map {
-                            RecentMangaItem(it.first, it.second, continueReadingHeader)
+                            item(it, continueReadingHeader)
                         }.toMutableList()
                 if (nChaptersItems.isNotEmpty()) {
                     nChaptersItems.add(RecentMangaItem(header = newChaptersHeader))
@@ -403,7 +440,7 @@ class RecentsPresenter(
                     pairs
                         .filter { it.first.chapter.id == null }
                         .take(4)
-                        .map { RecentMangaItem(it.first, it.second, newAdditionsHeader) }
+                        .map { item(it, newAdditionsHeader) }
                 listOf(nChaptersItems, cReadingItems, nAdditionsItems)
                     .sortedByDescending {
                         it
@@ -429,7 +466,7 @@ class RecentsPresenter(
                             }
                     }
                 } else {
-                    pairs.map { RecentMangaItem(it.first, it.second, null) }
+                    pairs.map { item(it, null) }
                 }
             }
         recentItems =
@@ -460,6 +497,148 @@ class RecentsPresenter(
                 shouldMoveToTop = false
             }
         }
+    }
+
+    /** Which entries go on in a reading order. Empty for who doesn't read any. */
+    private class OrderPlaces(
+        /** The entries to show instead of the ones that were found, or null when they stay the same */
+        val entries: List<MangaChapterHistory>? = null,
+        /** The lists that chapters were read in */
+        private val orders: Map<Long, RecentOrder> = emptyMap(),
+        /** What comes after a finished chapter in its list */
+        private val next: Map<Long, Pair<RecentOrder, Chapter>> = emptyMap(),
+        /** Chapters shown because they come next in a list */
+        val shownIds: Set<Long?> = emptySet(),
+    ) {
+        fun nextOf(entry: MangaChapterHistory) = next[entry.chapter.id].takeIf { entry.history.id != null }
+
+        fun orderOf(
+            entry: MangaChapterHistory,
+            shown: Chapter,
+        ): RecentOrder? =
+            nextOf(entry)?.first
+                ?: orders[entry.chapter.id].takeIf { entry.history.id != null && shown.id == entry.chapter.id }
+    }
+
+    /** Kept while more pages are loaded, as every one of them can have entries of the same list */
+    private var orderDetails = emptyMap<String, OrderDetails>()
+
+    private suspend fun findOrders(
+        found: List<MangaChapterHistory>,
+        isMore: Boolean,
+        isSearch: Boolean,
+    ): OrderPlaces =
+        withIOContext {
+            if (!isMore) orderDetails = emptyMap()
+            val readIn = OrderHistory(preferences.context).getAll()
+            if (readIn.isEmpty()) return@withIOContext OrderPlaces()
+            try {
+                val library = OrderLibrary(preferences.context)
+                if (library.findSource() == null) return@withIOContext OrderPlaces()
+                findOrders(library, readIn, found, isMore, isSearch)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Without it everything goes on in its own series
+                Timber.e(e)
+                OrderPlaces()
+            }
+        }
+
+    private suspend fun findOrders(
+        library: OrderLibrary,
+        readIn: Map<Long, String>,
+        found: List<MangaChapterHistory>,
+        isMore: Boolean,
+        isSearch: Boolean,
+    ): OrderPlaces {
+        val newest = OrderHistory.newest(readIn)
+        val entries =
+            if (viewType.isAll && !isSearch && !isMore) found + finishedSeries(newest.values, found) else found
+        val read = entries.filter { it.history.id != null && it.chapter.id in readIn }
+        if (read.isEmpty()) return OrderPlaces()
+
+        val missing = read.mapNotNull { readIn[it.chapter.id] }.distinct() - orderDetails.keys
+        orderDetails = orderDetails +
+            library.load(missing.mapNotNull(library.store::get)).associateBy { it.order.id }
+
+        val orders = HashMap<Long, RecentOrder>()
+        val next = HashMap<Long, Pair<RecentOrder, Chapter>>()
+        read.forEach { entry ->
+            val chapterId = entry.chapter.id ?: return@forEach
+            val details = orderDetails[readIn[chapterId]] ?: return@forEach
+            if (details.issues.none { it.chapter?.id == chapterId }) return@forEach
+            val order = RecentOrder(details.order.id, details.order.name, entry.manga)
+            orders[chapterId] = order
+            // The others were read before it, and would all go on with the same issue
+            if (!entry.chapter.read || newest[order.id] != chapterId) return@forEach
+            val issue = details.issueAfter(chapterId) ?: return@forEach
+            val chapter = issue.chapter
+            val manga = issue.manga
+            val isShown =
+                next.values.any { (_, other) -> other.id == chapter?.id } ||
+                    (isMore && recentItems.any { it.chapter.id == chapter?.id }) ||
+                    (viewType.isHistory && found.any { it.chapter.id == chapter?.id })
+            next[chapterId] =
+                if (issue.state == IssueState.READY && chapter != null && manga != null && !isShown) {
+                    RecentOrder(order.id, order.name, manga) to chapter
+                } else {
+                    // The reader goes on from there once the next one is found
+                    order to entry.chapter
+                }
+        }
+        val advanced = next.filter { (chapterId, place) -> place.second.id != chapterId }
+        val advancedManga = advanced.values.mapNotNull { it.first.manga.id }.toSet()
+        val shown =
+            entries.filter { entry ->
+                val isAdded = entry !in found
+                when {
+                    entry.history.id == null -> true
+                    // It would not be here without the reading order
+                    isAdded -> entry.chapter.id in next
+                    entry.chapter.id in next -> true
+                    // The same comic is there already with what comes next in the reading order
+                    else -> !viewType.isAll || isSearch || entry.manga.id !in advancedManga
+                }
+            }
+        val before = recentItems.filter { isMore && it.order != null && it.chapter.id != it.mch.chapter.id }
+        return OrderPlaces(
+            shown.sortedAsFound(found),
+            orders,
+            next,
+            advanced.values.map { it.second.id }.toSet() + before.map { it.chapter.id },
+        )
+    }
+
+    /** All leaves out what is read completely, though a reading order goes on after the last chapter of a series */
+    private fun finishedSeries(
+        chapterIds: Collection<Long>,
+        found: List<MangaChapterHistory>,
+    ): List<MangaChapterHistory> {
+        val foundManga = found.filter { it.history.id != null }.map { it.manga.id }.toSet()
+        return chapterIds.toList().takeLast(MAX_FINISHED).mapNotNull { chapterId ->
+            val chapter = db.getChapter(chapterId).executeAsBlocking()?.takeIf { it.read } ?: return@mapNotNull null
+            val mangaId = chapter.manga_id?.takeIf { it !in foundManga } ?: return@mapNotNull null
+            val history =
+                db
+                    .getHistoryByMangaId(mangaId)
+                    .executeAsBlocking()
+                    .maxByOrNull { it.last_read }
+                    ?.takeIf { it.chapter_id == chapterId && it.last_read > 0 && it.id != null } ?: return@mapNotNull null
+            val manga = db.getManga(mangaId).executeAsBlocking() ?: return@mapNotNull null
+            MangaChapterHistory(manga, chapter, history)
+        }
+    }
+
+    /** Puts what was added to [found] where it belongs by the time it was read */
+    private fun List<MangaChapterHistory>.sortedAsFound(found: List<MangaChapterHistory>): List<MangaChapterHistory> {
+        val (kept, added) = partition { it in found }
+        val sorted = kept.toMutableList()
+        added.forEach { entry ->
+            val position = sorted.indexOfFirst { it.history.last_read < entry.history.last_read }
+            sorted.add(if (position == -1) sorted.size else position, entry)
+        }
+        return sorted
     }
 
     private fun setupExtraChapters(
@@ -551,7 +730,7 @@ class RecentsPresenter(
      */
     private fun setDownloadedChapters(chapters: List<RecentMangaItem>) {
         for (item in chapters.filter { it.chapter.id != null }) {
-            if (downloadManager.isChapterDownloaded(item.chapter, item.mch.manga)) {
+            if (downloadManager.isChapterDownloaded(item.chapter, item.shownManga)) {
                 item.status = Download.State.DOWNLOADED
             } else if (downloadManager.hasQueue()) {
                 item.download = downloadManager.queue.find { it.chapter.id == item.chapter.id }
@@ -789,6 +968,8 @@ class RecentsPresenter(
 
         const val ENDLESS_LIMIT = 50
         const val SHORT_LIMIT = 25
+
+        private const val MAX_FINISHED = 10
 
         suspend fun getRecentManga(
             includeRead: Boolean = false,

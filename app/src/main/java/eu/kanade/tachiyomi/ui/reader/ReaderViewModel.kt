@@ -21,6 +21,13 @@ import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.data.preference.MARK_DUPLICATE_CHAPTER_READ_EXISTING
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
+import eu.kanade.tachiyomi.data.readingorder.IssueState
+import eu.kanade.tachiyomi.data.readingorder.OrderFailure
+import eu.kanade.tachiyomi.data.readingorder.OrderHistory
+import eu.kanade.tachiyomi.data.readingorder.OrderLibrary
+import eu.kanade.tachiyomi.data.readingorder.OrderLookupJob
+import eu.kanade.tachiyomi.data.readingorder.OrderProblem
+import eu.kanade.tachiyomi.data.readingorder.OrderStore
 import eu.kanade.tachiyomi.data.track.TrackService
 import eu.kanade.tachiyomi.source.LocalSource
 import eu.kanade.tachiyomi.source.Source
@@ -33,6 +40,7 @@ import eu.kanade.tachiyomi.ui.reader.chapter.ReaderChapterItem
 import eu.kanade.tachiyomi.ui.reader.loader.ChapterLoader
 import eu.kanade.tachiyomi.ui.reader.loader.DownloadPageLoader
 import eu.kanade.tachiyomi.ui.reader.loader.HttpPageLoader
+import eu.kanade.tachiyomi.ui.reader.model.ListedIssue
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.model.ViewerChapters
@@ -43,10 +51,12 @@ import eu.kanade.tachiyomi.util.chapter.ChapterSort
 import eu.kanade.tachiyomi.util.chapter.ChapterUtil.Companion.preferredChapterName
 import eu.kanade.tachiyomi.util.chapter.syncChaptersWithSource
 import eu.kanade.tachiyomi.util.chapter.updateTrackChapterRead
+import eu.kanade.tachiyomi.util.chapter.updateTrackPage
 import eu.kanade.tachiyomi.util.isLocal
 import eu.kanade.tachiyomi.util.storage.DiskUtil
 import eu.kanade.tachiyomi.util.system.ImageUtil
 import eu.kanade.tachiyomi.util.system.executeOnIO
+import eu.kanade.tachiyomi.util.system.isConnectedToWifi
 import eu.kanade.tachiyomi.util.system.launchIO
 import eu.kanade.tachiyomi.util.system.launchNonCancellable
 import eu.kanade.tachiyomi.util.system.localeContext
@@ -59,6 +69,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
@@ -131,11 +142,17 @@ class ReaderViewModel(
     private var finished = false
     private var chapterToDownload: Download? = null
 
+    /** Chapters already queued by [downloadNextChapter], so one that failed or was cancelled stays that way. */
+    private val readAheadChapterIds = mutableSetOf<Long>()
+
     /**
      * Chapter list for the active manga. It's retrieved lazily and should be accessed for the first
      * time in a background thread to avoid blocking the UI.
      */
-    private val chapterList by lazy {
+    private val chapterList: List<ReaderChapter>
+        get() = orderChapters ?: comicChapters
+
+    private val comicChapters by lazy {
         val manga = manga!!
         val dbChapters = db.getChapters(manga).executeAsBlocking()
 
@@ -147,6 +164,128 @@ class ReaderViewModel(
             chapterFilter.filterChaptersForReader(dbChapters, manga, selectedChapter)
         val chapterSort = ChapterSort(manga, chapterFilter, preferences)
         chaptersForReader.sortedWith(chapterSort.sortComparator(true)).map(::ReaderChapter)
+    }
+
+    /** The chapters of the reading order that is being read, or null when it is just one comic */
+    @Volatile
+    private var orderChapters: List<ReaderChapter>? = null
+    private var orderId: String? = null
+    private var findJob: Job? = null
+    private var failedAt = 0L
+
+    /** The issue after the current one, while its comic isn't found yet */
+    val nextIssueTitle: String?
+        get() = getCurrentChapter()?.listed?.waitingFor
+
+    /** Finds the issue after the current one when that wasn't done yet, and adds it to what is being read. */
+    fun findNextIssue(): Job? {
+        val orderId = orderId ?: return null
+        val current = getCurrentChapter() ?: return null
+        val listed = current.listed ?: return null
+        if (listed.waitingFor == null) return null
+        findJob?.takeIf { it.isActive }?.let { return it }
+        // The page between the issues is shown again after every change, which shouldn't start it over
+        if (listed.problem != null && System.currentTimeMillis() - failedAt < RETRY_MS) return null
+        val context = preferences.context
+        findJob =
+            scope.launch(Dispatchers.IO) {
+                val library = OrderLibrary(context)
+                try {
+                    if (OrderLookupJob.isCheckNeeded(context)) {
+                        failedAt = System.currentTimeMillis()
+                        listed.problem = context.getString(OrderProblem.CHECK.text)
+                    } else {
+                        listed.problem = null
+                        for (attempt in 1..MAX_LOOK_UPS) {
+                            val order = library.store.get(orderId) ?: break
+                            val issues = library.load(order).issues
+                            val position = issues.indexOfFirst { it.chapter?.id == current.chapter.id }
+                            val next =
+                                issues.drop(position + 1).firstOrNull {
+                                    !it.isSkipped && (it.state == IssueState.READY || it.state == IssueState.WAITING)
+                                }
+                            if (next?.state != IssueState.WAITING) break
+                            library.lookUp(order.series().first { it.key == next.entry.seriesKey })
+                        }
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Timber.w(e)
+                    val failure = OrderFailure.of(context, e, library.pace)
+                    if (failure.until == null) OrderLookupJob.setProblem(context, failure.problem)
+                    failedAt = System.currentTimeMillis()
+                    listed.problem = failure.getText(context)
+                }
+                updateOrder()
+            }
+        return findJob
+    }
+
+    /** Takes over what was found since the reader was opened */
+    private suspend fun updateOrder() {
+        val currentId = getCurrentChapter()?.chapter?.id ?: return
+        val chapters = orderId?.let { loadOrder(it, currentId) } ?: return
+        withUIContext {
+            val shown = state.value.viewerChapters ?: return@withUIContext
+            // Another issue was opened in the meantime, which the next change takes care of
+            if (shown.currChapter.chapter.id != currentId) return@withUIContext
+            orderChapters = chapters
+            val next = chapters.getOrNull(chapters.indexOfFirst { it.chapter.id == currentId } + 1)
+            if (next?.chapter?.id == shown.nextChapter?.chapter?.id) {
+                if (next == null) eventChannel.trySend(Event.ReloadViewerChapters)
+                return@withUIContext
+            }
+            val updated = ViewerChapters(shown.currChapter, shown.prevChapter, next)
+            updated.ref()
+            shown.unref()
+            mutableState.update { it.copy(viewerChapters = updated) }
+        }
+    }
+
+    val isReadingOrder: Boolean
+        get() = orderChapters != null
+
+    private val loaders = HashMap<Long, ChapterLoader>()
+
+    /** The comic of [chapter], which in a reading order isn't always the active one */
+    private fun mangaOf(chapter: ReaderChapter): Manga? = chapter.listed?.manga ?: manga
+
+    private fun loaderOf(chapter: ReaderChapter): ChapterLoader? {
+        val manga = chapter.listed?.manga ?: return loader
+        return synchronized(loaders) { loaders.getOrPut(manga.id!!) { createLoader(manga) } }
+    }
+
+    private fun createLoader(manga: Manga): ChapterLoader {
+        val source = sourceManager.getOrStub(manga.source)
+        return ChapterLoader(Injekt.get<Application>(), downloadManager, downloadProvider, manga, source)
+    }
+
+    /** What can be read of the reading order with [orderId], or null when chapter [currentId] isn't part of it */
+    private suspend fun loadOrder(
+        orderId: String,
+        currentId: Long,
+    ): List<ReaderChapter>? {
+        val library = OrderLibrary(preferences.context)
+        val order = library.store.get(orderId) ?: return null
+        val issues = library.load(order).issues
+        val current = issues.indexOfFirst { it.chapter?.id == currentId }
+        // Going on past an issue that wasn't looked up yet would leave it out without a word
+        val end = issues.indices.firstOrNull { it > current && issues[it].state == IssueState.WAITING && !issues[it].isSkipped }
+        val known = orderChapters.orEmpty().associateBy { it.chapter.id }
+        return issues
+            .take(end ?: issues.size)
+            .filter { it.state == IssueState.READY && (!it.isSkipped || it.chapter?.id == currentId) }
+            .distinctBy { it.chapter?.id }
+            .map { issue ->
+                // The ones that are being read have their pages loaded already
+                known[issue.chapter!!.id]
+                    ?: ReaderChapter(issue.chapter).apply { listed = ListedIssue(issue.entry.title, issue.manga!!) }
+            }.takeIf { chapters -> chapters.any { it.chapter.id == currentId } }
+            ?.also { chapters ->
+                chapters.forEach { it.listed?.waitingFor = null }
+                chapters.last().listed?.waitingFor = end?.let { issues[it].entry.title }
+            }
     }
 
     private var chapterItems = emptyList<ReaderChapterItem>()
@@ -173,7 +312,15 @@ class ReaderViewModel(
                     currentChapter.requestedPage = currentChapter.chapter.last_page_read
                 }
                 secondRun = true
+                rememberOrder(chapterId)
             }.launchIn(viewModelScope)
+    }
+
+    /** Lets Recents go on in the reading order this chapter is read in */
+    private fun rememberOrder(chapterId: Long) {
+        if (isIncognitoModeForSource(manga?.source)) return
+        val orderId = orderId
+        viewModelScope.launch(Dispatchers.IO) { OrderHistory(preferences.context).set(chapterId, orderId) }
     }
 
     /**
@@ -215,16 +362,34 @@ class ReaderViewModel(
     suspend fun init(
         mangaId: Long,
         initialChapterId: Long,
+        orderId: String? = null,
     ): Result<Boolean> {
         if (!needsInit()) return Result.success(true)
         return withIOContext {
             try {
-                val manga = db.getManga(mangaId).executeAsBlocking()
+                if (chapterId == -1L) {
+                    chapterId = initialChapterId
+                }
+                orderChapters = orderId?.let { loadOrder(it, chapterId) }
+                if (orderId != null && isReadingOrder) {
+                    this@ReaderViewModel.orderId = orderId
+                    OrderLookupJob.start(preferences.context, orderId)
+                    scope.launch(Dispatchers.IO) {
+                        OrderStore.changes
+                            .drop(1)
+                            .collect { if (nextIssueTitle != null) updateOrder() }
+                    }
+                }
+                // Android may have closed the reader when it was in another comic of the reading order
+                val currentMangaId =
+                    orderChapters
+                        ?.find { it.chapter.id == chapterId }
+                        ?.listed
+                        ?.manga
+                        ?.id
+                val manga = db.getManga(currentMangaId ?: mangaId).executeAsBlocking()
                 if (manga != null) {
                     mutableState.update { it.copy(manga = manga) }
-                    if (chapterId == -1L) {
-                        chapterId = initialChapterId
-                    }
 
                     checkTrackers(manga)
 
@@ -234,11 +399,10 @@ class ReaderViewModel(
                         Notifications.ID_NEW_CHAPTERS,
                     )
 
-                    val source = sourceManager.getOrStub(manga.source)
-                    val context = Injekt.get<Application>()
-                    loader = ChapterLoader(context, downloadManager, downloadProvider, manga, source)
+                    loader = createLoader(manga)
 
-                    loadChapter(loader!!, chapterList.first { chapterId == it.chapter.id })
+                    val firstChapter = chapterList.first { chapterId == it.chapter.id }
+                    loadChapter(loaderOf(firstChapter)!!, firstChapter)
                     Result.success(true)
                 } else {
                     // Unlikely but okay
@@ -255,6 +419,12 @@ class ReaderViewModel(
 
     suspend fun getChapters(): List<ReaderChapterItem> {
         val manga = manga ?: return emptyList()
+        orderChapters?.let { chapters ->
+            val currentId = getCurrentChapter()?.chapter?.id ?: chapterId
+            chapterItems =
+                chapters.map { ReaderChapterItem(it.chapter, mangaOf(it) ?: manga, it.chapter.id == currentId, it.listed?.title) }
+            return chapterItems
+        }
         chapterItems =
             withContext(Dispatchers.IO) {
                 val chapterSort = ChapterSort(manga, chapterFilter, preferences)
@@ -368,7 +538,7 @@ class ReaderViewModel(
      * It's used only to set this chapter as active.
      */
     private suspend fun loadNewChapter(chapter: ReaderChapter) {
-        val loader = loader ?: return
+        val loader = loaderOf(chapter) ?: return
 
         Timber.d("Loading ${chapter.chapter.url}")
 
@@ -402,6 +572,13 @@ class ReaderViewModel(
                 chapterList.getOrNull(chapterPos + 1),
             )
 
+        val mangaId = chapter.listed?.manga?.id
+        val newManga = if (mangaId != null && mangaId != manga?.id) db.getManga(mangaId).executeAsBlocking() else null
+        if (newManga != null) {
+            checkTrackers(newManga)
+            this.loader = loader
+        }
+
         withUIContext {
             mutableState.update {
                 // Add new references first to avoid unnecessary recycling
@@ -409,7 +586,7 @@ class ReaderViewModel(
                 it.viewerChapters?.unref()
 
                 chapterToDownload = deleteChapterFromDownloadQueue(newChapters.currChapter)
-                it.copy(viewerChapters = newChapters)
+                it.copy(viewerChapters = newChapters, manga = newManga ?: it.manga)
             }
         }
         return newChapters
@@ -418,8 +595,10 @@ class ReaderViewModel(
     /**
      * Called when the user is going to load the prev/next chapter through the menu button.
      */
-    suspend fun loadChapter(chapter: ReaderChapter): Int? {
-        val loader = loader ?: return -1
+    suspend fun loadChapter(selected: ReaderChapter): Int? {
+        // The list of chapters only gives the chapter itself
+        val chapter = orderChapters?.find { it.chapter.id == selected.chapter.id } ?: selected
+        val loader = loaderOf(chapter) ?: return -1
 
         Timber.d("Loading adjacent ${chapter.chapter.url}")
         var lastPage: Int? = if (chapter.chapter.pages_left <= 1) 0 else chapter.chapter.last_page_read
@@ -451,7 +630,7 @@ class ReaderViewModel(
      */
     private suspend fun preload(chapter: ReaderChapter) {
         if (chapter.pageLoader is HttpPageLoader) {
-            val manga = manga ?: return
+            val manga = mangaOf(chapter) ?: return
             val isDownloaded = downloadManager.isChapterDownloaded(chapter.chapter, manga)
             if (isDownloaded) {
                 chapter.state = ReaderChapter.State.Wait
@@ -464,7 +643,7 @@ class ReaderViewModel(
 
         Timber.d("Preloading ${chapter.chapter.url}")
 
-        val loader = loader ?: return
+        val loader = loaderOf(chapter) ?: return
         withIOContext {
             try {
                 loader.loadChapter(chapter)
@@ -521,13 +700,36 @@ class ReaderViewModel(
             scope.launch { loadNewChapter(selectedChapter) }
         }
         val pages = page.chapter.pages ?: return
+        if (pages.size - page.number < FIND_NEXT_PAGES) findNextIssue()
         val inDownloadRange = page.number.toDouble() / pages.size > 0.2
         if (inDownloadRange) {
+            downloadNextChapter(selectedChapter)
             downloadNextChapters()
         }
     }
 
+    /**
+     * Queues the chapter after [currentChapter], whether that one is downloaded or read online.
+     */
+    private fun downloadNextChapter(currentChapter: ReaderChapter) {
+        val chapters = state.value.viewerChapters ?: return
+        val manga = chapters.nextChapter?.let(::mangaOf) ?: return
+        if (!preferences.downloadNextWhileReading().get() || !manga.favorite || source !is HttpSource) return
+        // While a new chapter is being opened, the one after the old chapter is the one being opened
+        if (chapters.currChapter.chapter.id != currentChapter.chapter.id) return
+        val nextChapter = chapters.nextChapter?.chapter ?: return
+        val nextChapterId = nextChapter.id ?: return
+        if (nextChapterId in readAheadChapterIds) return
+        if (downloadManager.isChapterDownloaded(nextChapter, manga)) return
+        // Queueing it anyway would only show an error over the page
+        if (preferences.downloadOnlyOverWifi() && !preferences.context.isConnectedToWifi()) return
+
+        readAheadChapterIds.add(nextChapterId)
+        downloadManager.downloadChapters(manga, listOf(nextChapter), isReadAhead = true)
+    }
+
     private fun downloadNextChapters() {
+        if (isReadingOrder) return
         val manga = manga ?: return
         if (getCurrentChapter()?.pageLoader !is DownloadPageLoader) return
         val nextChapter =
@@ -574,9 +776,11 @@ class ReaderViewModel(
      * if setting is enabled and [currentChapter] is queued for download
      */
     private fun deleteChapterFromDownloadQueue(currentChapter: ReaderChapter): Download? =
-        downloadManager.getChapterDownloadOrNull(currentChapter.chapter)?.apply {
-            downloadManager.deletePendingDownloads(this)
-        }
+        downloadManager
+            .getChapterDownloadOrNull(currentChapter.chapter)
+            ?.apply {
+                downloadManager.deletePendingDownloads(this)
+            }?.takeUnless { it.isReadAhead } // Only fetched to be read, which is now happening online
 
     /**
      * Determines if deleting option is enabled and nth to last chapter actually exists.
@@ -600,7 +804,7 @@ class ReaderViewModel(
             if (excludedCategories.any()) {
                 val categories =
                     db
-                        .getCategoriesForManga(manga!!)
+                        .getCategoriesForManga(mangaOf(chapterToDelete)!!)
                         .executeAsBlocking()
                         .mapNotNull { it.id }
                         .ifEmpty { listOf(0) }
@@ -617,7 +821,7 @@ class ReaderViewModel(
      * if the user has enabled that behavior in the library settings.
      */
     private fun markDuplicateChaptersAsRead(readerChapter: ReaderChapter) {
-        val manga = manga ?: return
+        val manga = mangaOf(readerChapter) ?: return
         if (isIncognitoModeForSource(manga.source, preferences)) return
         val markDuplicateAsRead =
             preferences.markDuplicateReadChapterAsRead().get().contains(MARK_DUPLICATE_CHAPTER_READ_EXISTING)
@@ -652,6 +856,15 @@ class ReaderViewModel(
             saveChapterProgress(readerChapter)
             saveChapterHistory(readerChapter)
         }
+        sendPageToTrackers(readerChapter)
+    }
+
+    private fun sendPageToTrackers(readerChapter: ReaderChapter) {
+        if (!hasTrackers || !preferences.autoUpdateTrack()) return
+        if (isIncognitoModeForSource(manga?.source, preferences)) return
+        val mangaId = mangaOf(readerChapter)?.id
+        // Not tied to the reader, which may be closing
+        launchIO { updateTrackPage(db, preferences, mangaId, readerChapter.chapter) }
     }
 
     fun saveCurrentChapterReadingProgress() = getCurrentChapter()?.let { saveReadingProgress(it) }
@@ -1063,9 +1276,10 @@ class ReaderViewModel(
     private fun updateTrackChapterAfterReading(readerChapter: ReaderChapter) {
         if (!preferences.autoUpdateTrack()) return
 
+        val mangaId = mangaOf(readerChapter)?.id
         launchIO {
             val newChapterRead = readerChapter.chapter.chapter_number
-            val errors = updateTrackChapterRead(db, preferences, manga?.id, newChapterRead, true)
+            val errors = updateTrackChapterRead(db, preferences, mangaId, newChapterRead, true)
             if (errors.isNotEmpty()) {
                 eventChannel.send(Event.ShareTrackingError(errors))
             }
@@ -1078,7 +1292,7 @@ class ReaderViewModel(
      */
     private fun enqueueDeleteReadChapters(chapter: ReaderChapter) {
         if (!chapter.chapter.read) return
-        val manga = manga ?: return
+        val manga = mangaOf(chapter) ?: return
 
         Completable
             .fromCallable {
@@ -1133,5 +1347,12 @@ class ReaderViewModel(
         data class ShareTrackingError(
             val errors: List<Pair<TrackService, String?>>,
         ) : Event()
+    }
+
+    private companion object {
+        /** Series looked up for one issue, as some may not be on BatCave */
+        private const val MAX_LOOK_UPS = 4
+        private const val RETRY_MS = 5_000L
+        private const val FIND_NEXT_PAGES = 5
     }
 }

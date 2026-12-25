@@ -583,8 +583,8 @@
         <item quantity="one">Para sa %d serye</item>
         <item quantity="other">Para sa %d (na) serye</item>
     </plurals>
-    <string name="external_storage_download_notice">Kinakailangan ng TachiyomiJ2K ng pahintulot sa lahat ng mga file para maka-download ng mga kabanata. Pakipindot ito, tapos pakibuksan ang \"Payagan ang pamamahala ng lahat ng file.\"</string>
-    <string name="external_storage_permission_notice">Ang TachiyomiJ2K ay nangangailangan ng pahintulot sa lahat ng mga file sa Android 11 upang mag-download ng mga kabanata, gumawa ng mga awtomatikong pag-backup, at magbasa ng lokal na serye.
+    <string name="external_storage_download_notice">Kinakailangan ng Grayghost ng pahintulot sa lahat ng mga file para maka-download ng mga kabanata. Pakipindot ito, tapos pakibuksan ang \"Payagan ang pamamahala ng lahat ng file.\"</string>
+    <string name="external_storage_permission_notice">Ang Grayghost ay nangangailangan ng pahintulot sa lahat ng mga file sa Android 11 upang mag-download ng mga kabanata, gumawa ng mga awtomatikong pag-backup, at magbasa ng lokal na serye.
 \n
 \nSa susunod na pahina, pindutin ang \"Payagan ang pag-access upang pamahalaan ang lahat ng mga file.\"</string>
     <string name="all_files_permission_required">Kailangan ng permiso sa file</string>
@@ -671,11 +671,11 @@
     <string name="show_in_sources_and_extensions">Ipakita sa mga listahan ng mga source at extension</string>
     <string name="log_out">Mag-logout</string>
     <string name="log_out_from_">Mag-logout sa %1$s\?</string>
-    <string name="webview_is_required">Kinakailangan ng Tachiyomi ang WebView</string>
+    <string name="webview_is_required">Kinakailangan ng Grayghost ang WebView</string>
     <string name="exclude_">Di-kasama: %s</string>
     <string name="top">Taas</string>
     <string name="show_outline_around_covers">Ipakita ang outline sa paligid ng pabalat</string>
-    <string name="download_queue_size_warning">Babala: maaaring humantong sa pagbagal at/o pagharang ng mga source sa Tachiyomi ang maramihang pag-download. I-tap para matuto pa.</string>
+    <string name="download_queue_size_warning">Babala: maaaring humantong sa pagbagal at/o pagharang ng mga source sa Grayghost ang maramihang pag-download. I-tap para matuto pa.</string>
     <string name="every_3_days">Kada 3 araw</string>
     <plurals name="after_minutes">
         <item quantity="one">Pagkatapos ng %1$s minuto</item>
@@ -1041,7 +1041,7 @@
     <string name="extension_api_error">Nabigong makuha ang mga available na extension</string>
     <string name="open_source_repo">Open source na repo</string>
     <string name="action_add_repo">Magdagdag ng repo</string>
-    <string name="action_add_repo_message">Magdagdag ng mga karagdagang repo sa Tachiyomi. Dapat ito ay isang URL na nagtatapos sa \"index.min.json\"</string>
+    <string name="action_add_repo_message">Magdagdag ng mga karagdagang repo sa Grayghost. Dapat ito ay isang URL na nagtatapos sa \"index.min.json\"</string>
     <plurals name="num_repos">
         <item quantity="one">%d na repo</item>
         <item quantity="other">%d na mga repo</item>

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="132dp"
+    android:layout_height="wrap_content"
+    android:background="@drawable/rounded_ripple"
+    android:orientation="vertical"
+    android:padding="6dp">
+
+    <FrameLayout
+        android:layout_width="120dp"
+        android:layout_height="180dp">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/cover"
+            android:layout_width="120dp"
+            android:layout_height="180dp"
+            android:background="?attr/colorSurfaceContainerHigh"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            app:shapeAppearance="?attr/shapeAppearanceCornerMedium" />
+
+        <!-- Stands in for a cover -->
+        <ImageView
+            android:id="@+id/placeholder"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_gravity="center"
+            android:alpha="0.6"
+            android:importantForAccessibility="no"
+            app:srcCompat="@drawable/ic_format_list_numbered_24dp"
+            app:tint="?attr/colorOnSurfaceVariant" />
+
+        <TextView
+            android:id="@+id/added"
+            style="?textAppearanceLabelSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|start"
+            android:layout_margin="6dp"
+            android:background="@drawable/reading_order_added"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="3dp"
+            android:text="@string/order_added"
+            android:textColor="?attr/colorOnPrimary" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/title"
+        style="?textAppearanceBodyMedium"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textColor="?attr/colorOnSurface"
+        tools:text="Civil War" />
+
+    <TextView
+        android:id="@+id/release"
+        style="?textAppearanceBodySmall"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="3"
+        android:textColor="?attr/colorPrimary"
+        tools:text="Dec 2026 · Avengers: Doomsday" />
+
+    <TextView
+        android:id="@+id/details"
+        style="?textAppearanceBodySmall"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="About 120 issues" />
+</LinearLayout>

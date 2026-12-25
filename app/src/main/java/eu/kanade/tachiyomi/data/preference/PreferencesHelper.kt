@@ -10,7 +10,6 @@ import com.fredporciuncula.flow.preferences.Preference
 import com.fredporciuncula.flow.preferences.Serializer
 import com.google.android.material.color.DynamicColors
 import eu.kanade.tachiyomi.BuildConfig
-import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.updater.AppDownloadInstallJob
 import eu.kanade.tachiyomi.extension.model.InstalledExtensionsOrder
@@ -28,6 +27,7 @@ import eu.kanade.tachiyomi.ui.reader.viewer.ViewerNavigation
 import eu.kanade.tachiyomi.ui.recents.RecentMangaAdapter
 import eu.kanade.tachiyomi.ui.recents.RecentsPresenter
 import eu.kanade.tachiyomi.ui.source.searchhistory.SearchHistoryEntry
+import eu.kanade.tachiyomi.util.storage.DiskUtil
 import eu.kanade.tachiyomi.util.system.Themes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -88,7 +88,7 @@ class PreferencesHelper(
         Uri.fromFile(
             File(
                 Environment.getExternalStorageDirectory().absolutePath + File.separator +
-                    context.getString(R.string.app_name),
+                    DiskUtil.appFolderName(context),
                 "downloads",
             ),
         )
@@ -97,7 +97,7 @@ class PreferencesHelper(
         Uri.fromFile(
             File(
                 Environment.getExternalStorageDirectory().absolutePath + File.separator +
-                    context.getString(R.string.app_name),
+                    DiskUtil.appFolderName(context),
                 "backup",
             ),
         )
@@ -329,11 +329,16 @@ class PreferencesHelper(
 
     fun languageBadge() = flowPrefs.getBoolean(Keys.languageBadge, false)
 
+    fun sourceBadge() = flowPrefs.getBoolean("display_source_badge", false)
+
     fun filterDownloaded() = flowPrefs.getInt(Keys.filterDownloaded, 0)
 
     fun filterUnread() = flowPrefs.getInt(Keys.filterUnread, 0)
 
     fun filterCompleted() = flowPrefs.getInt(Keys.filterCompleted, 0)
+
+    /** What [eu.kanade.tachiyomi.ui.library.filter.SourceFilter] shows, empty for every source */
+    fun filterSource() = flowPrefs.getString("pref_filter_source_key", "")
 
     fun filterBookmarked() = flowPrefs.getInt("pref_filter_bookmarked_key", 0)
 
@@ -438,6 +443,8 @@ class PreferencesHelper(
     fun excludeCategoriesInDownloadNew() = flowPrefs.getStringSet("download_new_categories_exclude", emptySet())
 
     fun autoDownloadWhileReading() = flowPrefs.getInt("auto_download_while_reading", 0)
+
+    fun downloadNextWhileReading() = flowPrefs.getBoolean("download_next_while_reading", false)
 
     fun defaultCategory() = prefs.getInt(Keys.defaultCategory, -2)
 

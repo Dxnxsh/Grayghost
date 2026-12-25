@@ -38,6 +38,19 @@
             tools:srcCompat="@drawable/ic_flag_en"
             tools:visibility="visible" />
 
+        <ImageView
+            android:id="@+id/source_image"
+            android:layout_width="22sp"
+            android:layout_height="match_parent"
+            android:adjustViewBounds="true"
+            android:importantForAccessibility="no"
+            android:maxHeight="17sp"
+            android:padding="2dp"
+            android:scaleType="fitCenter"
+            android:visibility="gone"
+            tools:srcCompat="@mipmap/ic_launcher"
+            tools:visibility="visible" />
+
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/download_text"
             style="?textAppearanceCaption"

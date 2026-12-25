@@ -319,6 +319,7 @@ class Downloader(
         manga: Manga,
         chapters: List<Chapter>,
         autoStart: Boolean,
+        isReadAhead: Boolean = false,
     ) = launchIO {
         if (chapters.isEmpty()) {
             return@launchIO
@@ -343,7 +344,7 @@ class Downloader(
                 // Filter out those already enqueued.
                 .filter { chapter -> queue.none { it.chapter.id == chapter.id } }
                 // Create a download for each one.
-                .map { Download(source, manga, it) }
+                .map { Download(source, manga, it, isReadAhead) }
 
         if (chaptersToQueue.isNotEmpty()) {
             // Adding to the queue is enough - a running job re-picks off its state
@@ -457,7 +458,7 @@ class Downloader(
             // Start downloading images, consider we can have downloaded images already
             pageList
                 .asFlow()
-                .flatMapMerge(concurrency = preferences.numberOfConcurrentPageDownloads().get()) { page ->
+                .flatMapMerge(concurrency = download.pagesAtOnce(preferences.numberOfConcurrentPageDownloads().get())) { page ->
                     flow {
                         withIOContext { getOrDownloadImage(page, download, tmpDir) }
                         emit(page)

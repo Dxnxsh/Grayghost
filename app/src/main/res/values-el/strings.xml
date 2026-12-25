@@ -482,7 +482,7 @@
     <string name="mark_all_as_read">Επισήμανση όλων ως αναγνωσμένων</string>
     <string name="keep">Διατήρηση</string>
     <string name="enabled">Ενεργοποιημένο</string>
-    <string name="webview_is_required">Το WebView απαιτείται για το Tachiyomi</string>
+    <string name="webview_is_required">Το WebView απαιτείται για το Grayghost</string>
     <string name="downloading_">Γίνεται λήψη %1$s</string>
     <string name="sort_and_filter">Ταξινόμηση &amp; φιλτράρισμα</string>
     <string name="select_none">Επιλογή κανενός</string>
@@ -784,8 +784,8 @@
     <string name="by_chapter_number">Κατά αριθμό κεφαλαίου</string>
     <string name="by_source_order">Κατά σειρά πηγής</string>
     <string name="not_bookmarked">Χωρίς σελιδοδείκτη</string>
-    <string name="external_storage_download_notice">Το TachiyomiJ2K απαιτεί πρόσβαση σε όλα τα αρχεία για να κατεβάσετε κεφάλαια. Πατήστε εδώ και στη συνέχεια, ενεργοποιήστε την επιλογή \"Να επιτρέπεται η πρόσβαση στη διαχείριση όλων των αρχείων.\"</string>
-    <string name="external_storage_permission_notice">Το TachiyomiJ2K απαιτεί πρόσβαση σε όλα τα αρχεία στο Android 11 για να κατεβάζει κεφάλαια, να δημιουργεί αυτόματα αντίγραφα ασφαλείας και να διαβάζει τις τοπικά αποθηκευμένες σειρές.
+    <string name="external_storage_download_notice">Το Grayghost απαιτεί πρόσβαση σε όλα τα αρχεία για να κατεβάσετε κεφάλαια. Πατήστε εδώ και στη συνέχεια, ενεργοποιήστε την επιλογή \"Να επιτρέπεται η πρόσβαση στη διαχείριση όλων των αρχείων.\"</string>
+    <string name="external_storage_permission_notice">Το Grayghost απαιτεί πρόσβαση σε όλα τα αρχεία στο Android 11 για να κατεβάζει κεφάλαια, να δημιουργεί αυτόματα αντίγραφα ασφαλείας και να διαβάζει τις τοπικά αποθηκευμένες σειρές.
 \n
 \nΣτην επόμενη οθόνη, ενεργοποιήστε την επιλογή \"Να επιτρέπεται η πρόσβαση στη διαχείριση όλων των αρχείων.\"</string>
     <string name="all_files_permission_required">Απαιτείται άδεια πρόσβασης αρχείων</string>
@@ -858,7 +858,7 @@
     <string name="show_outline_around_covers">Εμφάνιση περιγράμματος γύρω από τα εξώφυλλα</string>
     <string name="ext_installer_shizuku_stopped">Το Shizuku δεν τρέχει</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Εγκαταστήστε και ξεκινήστε το Shizuku για να χρησιμοποιήσετε το Shizuku ως πρόγραμμα εγκατάστασης επεκτάσεων.</string>
-    <string name="download_queue_size_warning">Προειδοποίηση: οι μαζικές λήψεις ενδέχεται να οδηγήσουν σε επιβράδυνση των πηγών ή/και αποκλεισμό του Tachiyomi. Πατήστε για να μάθετε περισσότερα.</string>
+    <string name="download_queue_size_warning">Προειδοποίηση: οι μαζικές λήψεις ενδέχεται να οδηγήσουν σε επιβράδυνση των πηγών ή/και αποκλεισμό του Grayghost. Πατήστε για να μάθετε περισσότερα.</string>
     <string name="every_3_days">Κάθε 3 ημέρες</string>
     <string name="save_chapters_as_cbz">Αποθήκευση ως αρχείο CBZ</string>
     <string name="lime_time">Lime Time</string>
@@ -1036,7 +1036,7 @@
     <string name="ext_revoke_trust">Ανάκληση αξιόπιστων άγνωστων επεκτάσεων</string>
     <string name="open_source_repo">Αποθετήριο ανοικτού κώδικα</string>
     <string name="action_add_repo">Προσθήκη αποθετηρίων</string>
-    <string name="action_add_repo_message">Προσθέστε επιπλέον αποθετήρια στο Tachiyomi. Αυτό θα πρέπει να είναι ένα URL που τελειώνει με \"index.min.json\"</string>
+    <string name="action_add_repo_message">Προσθέστε επιπλέον αποθετήρια στο Grayghost. Αυτό θα πρέπει να είναι ένα URL που τελειώνει με \"index.min.json\"</string>
     <string name="extension_repos">Αποθετήρια επεκτάσεων</string>
     <plurals name="num_repos">
         <item quantity="one">%d αποθετήριο</item>

@@ -1,0 +1,132 @@
+{
+"count": 9,
+"next": null,
+"results": [
+{
+"id": 18895,
+"name": "X-Men / Fantastic Four",
+"year_began": 2005,
+"country": "us",
+"language": "en",
+"publisher": {
+"id": 78,
+"name": "Marvel"
+},
+"publication_type": "magazine",
+"binding": "saddle-stitched",
+"issue_count": 5
+},
+{
+"id": 214894,
+"name": "X-Men / Fantastic Four",
+"year_began": 2005,
+"country": "us",
+"language": "en",
+"publisher": {
+"id": 78,
+"name": "Marvel"
+},
+"publication_type": "book",
+"binding": "hardcover",
+"issue_count": 1
+},
+{
+"id": 155698,
+"name": "X-Men / Fantastic Four",
+"year_began": 2020,
+"country": "us",
+"language": "en",
+"publisher": {
+"id": 78,
+"name": "Marvel"
+},
+"publication_type": "magazine",
+"binding": "saddle-stitched",
+"issue_count": 4
+},
+{
+"id": 175980,
+"name": "X-Men / Fantastic Four: 4X",
+"year_began": 2020,
+"country": "us",
+"language": "en",
+"publisher": {
+"id": 78,
+"name": "Marvel"
+},
+"publication_type": "book",
+"binding": "trade paperback",
+"issue_count": 1
+},
+{
+"id": 18992,
+"name": "Ultimate X-Men / Fantastic Four",
+"year_began": 2006,
+"country": "us",
+"language": "en",
+"publisher": {
+"id": 78,
+"name": "Marvel"
+},
+"publication_type": "magazine",
+"binding": "saddle-stitched",
+"issue_count": 1
+},
+{
+"id": 157314,
+"name": "Ultimate X-Men / Fantastic Four",
+"year_began": 2006,
+"country": "us",
+"language": "en",
+"publisher": {
+"id": 78,
+"name": "Marvel"
+},
+"publication_type": "book",
+"binding": "trade paperback",
+"issue_count": 1
+},
+{
+"id": 76298,
+"name": "Ultimatum: X-Men / Fantastic Four",
+"year_began": 2009,
+"country": "us",
+"language": "en",
+"publisher": {
+"id": 78,
+"name": "Marvel"
+},
+"publication_type": "book",
+"binding": "hardcover with dustjacket",
+"issue_count": 1
+},
+{
+"id": 76299,
+"name": "Ultimatum: X-Men / Fantastic Four",
+"year_began": 2009,
+"country": "us",
+"language": "en",
+"publisher": {
+"id": 78,
+"name": "Marvel"
+},
+"publication_type": "book",
+"binding": "softcover; trade paperback",
+"issue_count": 1
+},
+{
+"id": 9910,
+"name": "Uncanny X-Men / Fantastic Four '98",
+"year_began": 1998,
+"country": "us",
+"language": "en",
+"publisher": {
+"id": 78,
+"name": "Marvel"
+},
+"publication_type": "magazine",
+"binding": "saddle-stitched",
+"issue_count": 1
+}
+]
+}

@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.data.database.models.Track
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
+import eu.kanade.tachiyomi.data.track.ChapterSyncTrackService
 import eu.kanade.tachiyomi.data.track.DelayedTrackingUpdateJob
 import eu.kanade.tachiyomi.data.track.TrackManager
 import eu.kanade.tachiyomi.data.track.TrackService
@@ -29,6 +30,29 @@ fun syncChaptersWithTrackServiceTwoWay(
     remoteTrack: Track,
     service: TrackService,
 ) {
+    if (service is ChapterSyncTrackService) {
+        // Read again, as the reader may have moved on while the service was answering
+        val current = db.getChapters(remoteTrack.manga_id).executeAsBlocking()
+        val changed = service.applyRemote(remoteTrack, current)
+        if (changed.isNotEmpty()) db.updateChaptersProgress(changed).executeAsBlocking()
+        val changedById = changed.associateBy { it.id }
+        chapters.forEach { chapter ->
+            changedById[chapter.id]?.let {
+                chapter.read = it.read
+                chapter.last_page_read = it.last_page_read
+                chapter.pages_left = it.pages_left
+            }
+        }
+        launchIO {
+            try {
+                service.sendLocal(remoteTrack, current)
+            } catch (e: Throwable) {
+                Timber.w(e)
+            }
+        }
+        return
+    }
+
     val sortedChapters = chapters.sortedBy { it.chapter_number }
     sortedChapters
         .filter { chapter -> chapter.chapter_number <= remoteTrack.last_chapter_read && !chapter.read }
@@ -96,7 +120,9 @@ suspend fun updateTrackChapterRead(
     val failures = mutableListOf<Pair<TrackService, String?>>()
     trackList.map { track ->
         val service = trackManager.getService(track.sync_id)
-        if (service != null && service.isLogged && newChapterRead > track.last_chapter_read) {
+        // Going back to a chapter that was skipped matters to services that know every chapter
+        val isNews = service is ChapterSyncTrackService || newChapterRead > track.last_chapter_read
+        if (service != null && service.isLogged && isNews) {
             if (retryWhenOnline && !preferences.context.isOnline()) {
                 delayTrackingUpdate(preferences, mangaId, newChapterRead, track)
             } else if (preferences.context.isOnline()) {
@@ -115,6 +141,30 @@ suspend fun updateTrackChapterRead(
         }
     }
     return failures
+}
+
+/**
+ * Sends the page [chapter] was left at to the services that keep it. When that fails it is sent
+ * the next time the entry is synced.
+ */
+suspend fun updateTrackPage(
+    db: DatabaseHelper,
+    preferences: PreferencesHelper,
+    mangaId: Long?,
+    chapter: Chapter,
+) {
+    if (!preferences.context.isOnline()) return
+    val trackManager = Injekt.get<TrackManager>()
+    db.getTracks(mangaId).executeAsBlocking().forEach { track ->
+        val service = trackManager.getService(track.sync_id)
+        if (service is ChapterSyncTrackService && service.isLogged) {
+            try {
+                service.sendPage(chapter)
+            } catch (e: Exception) {
+                Timber.w(e)
+            }
+        }
+    }
 }
 
 private fun delayTrackingUpdate(

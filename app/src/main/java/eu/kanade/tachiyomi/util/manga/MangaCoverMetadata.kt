@@ -127,6 +127,8 @@ object MangaCoverMetadata {
         ogFile: File? = null,
         force: Boolean = false,
     ) {
+        // Ratio and colors are kept by id, which a comic that isn't saved doesn't have
+        if (manga.id == null) return
         metadataScope.launch {
             setRatioAndColors(manga, ogFile, force)
         }

@@ -55,6 +55,7 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.backup.BackupCreatorJob
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.databinding.MainActivityBinding
+import eu.kanade.tachiyomi.ui.base.SeeThroughToolbarInterface
 import eu.kanade.tachiyomi.ui.base.SmallToolbarInterface
 import eu.kanade.tachiyomi.ui.base.controller.BaseController
 import eu.kanade.tachiyomi.ui.base.controller.CrossFadeChangeHandler
@@ -64,7 +65,6 @@ import eu.kanade.tachiyomi.ui.base.controller.OneWayFadeChangeHandler
 import eu.kanade.tachiyomi.ui.main.FloatingSearchInterface
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.main.TabbedInterface
-import eu.kanade.tachiyomi.ui.manga.MangaDetailsController
 import eu.kanade.tachiyomi.ui.setting.SettingsController
 import eu.kanade.tachiyomi.util.system.ImageUtil
 import eu.kanade.tachiyomi.util.system.dpToPx
@@ -290,7 +290,7 @@ fun <T> Controller.liftAppbarWith(
                 if (changeType.isEnter) {
                     activityBinding?.appBar?.hideBigView(
                         true,
-                        setTitleAlpha = this@liftAppbarWith !is MangaDetailsController,
+                        setTitleAlpha = this@liftAppbarWith !is SeeThroughToolbarInterface,
                     )
                     activityBinding?.appBar?.setToolbarModeBy(this@liftAppbarWith)
                     activityBinding?.appBar?.useTabsInPreLayout = false
@@ -450,7 +450,7 @@ fun Controller.scrollViewWith(
                 if (changeType.isEnter) {
                     activityBinding?.appBar?.hideBigView(
                         this@scrollViewWith is SmallToolbarInterface,
-                        setTitleAlpha = this@scrollViewWith !is MangaDetailsController,
+                        setTitleAlpha = this@scrollViewWith !is SeeThroughToolbarInterface,
                     )
                     activityBinding?.appBar?.setToolbarModeBy(this@scrollViewWith)
                     activityBinding?.appBar?.useTabsInPreLayout = includeTabView()
@@ -478,7 +478,7 @@ fun Controller.scrollViewWith(
                                 this@scrollViewWith !is FloatingSearchInterface &&
                                     router.backstack
                                         .lastOrNull()
-                                        ?.controller is MangaDetailsController
+                                        ?.controller is SeeThroughToolbarInterface
                             ) ||
                                 includeTabView()
                         )

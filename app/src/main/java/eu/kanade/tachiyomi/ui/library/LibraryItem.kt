@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.library
 
 import android.content.Context
+import android.graphics.drawable.Drawable
 import android.view.View
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
@@ -28,6 +29,7 @@ class LibraryItem(
     var downloadCount = -1
     var unreadType = 2
     var sourceLanguage: String? = null
+    var sourceIcon: Drawable? = null
     var filter = ""
 
     val sourceName: String by lazy { sourceManager.getOrStub(manga.source).name }

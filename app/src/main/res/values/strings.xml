@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">TachiyomiJ2K</string>
-    <string name="app_short_name" translatable="false">TachiJ2K</string>
+    <string name="app_name" translatable="false">Grayghost</string>
+    <string name="app_short_name" translatable="false">Grayghost</string>
 
     <string name="all_files_permission_required">File permissions required</string>
-    <string name="external_storage_permission_notice">TachiyomiJ2K requires access to all files in Android 11 to download chapters, create automatic backups, and read local series. \n\nOn the next screen, enable \"Allow access to manage all files.\"</string>
-    <string name="external_storage_download_notice">TachiyomiJ2K requires access to all files to download chapters. Tap here, then enable \"Allow access to manage all files.\"</string>
+    <string name="external_storage_permission_notice">Grayghost requires access to all files in Android 11 to download chapters, create automatic backups, and read local series. \n\nOn the next screen, enable \"Allow access to manage all files.\"</string>
+    <string name="external_storage_download_notice">Grayghost requires access to all files to download chapters. Tap here, then enable \"Allow access to manage all files.\"</string>
 
     <!--Models-->
 
@@ -196,6 +196,8 @@
     <string name="compact_grid">Compact Grid</string>
     <string name="download_badge">Download badges</string>
     <string name="language_badge">Language badges</string>
+    <string name="source_badge">Source icons</string>
+    <string name="other_sources">Other sources</string>
     <string name="hide_start_reading_button">Hide start reading button</string>
     <string name="badges">Badges</string>
     <string name="uniform_grid_covers">Uniform grid covers</string>
@@ -217,7 +219,7 @@
     <string name="allow_notifications_recommended">Allowing notifications is recommended to keep your library and app up to date.</string>
     <string name="new_chapters_found">New chapters found</string>
     <string name="notification_size_warning">Large updates may lead to increased battery usage and sources becoming slower. Tap to learn more.</string>
-    <string name="download_queue_size_warning">Warning: large bulk downloads may lead to sources becoming slower and/or blocking Tachiyomi. Tap to learn more.</string>
+    <string name="download_queue_size_warning">Warning: large bulk downloads may lead to sources becoming slower and/or blocking Grayghost. Tap to learn more.</string>
     <plurals name="for_n_titles">
         <item quantity="one">For %d title</item>
         <item quantity="other">For %d titles</item>
@@ -392,7 +394,7 @@
 
     <!-- Extension Stores -->
     <string name="action_add_repo">Add store</string>
-    <string name="action_add_repo_message">Add additional stores to Tachiyomi. This should be the URL to the store\'s index file</string>
+    <string name="action_add_repo_message">Add additional stores to Grayghost. This should be the URL to the store\'s index file</string>
     <string name="extension_repos">Extension stores</string>
     <plurals name="num_repos">
         <item quantity="one">%d store</item>
@@ -695,6 +697,159 @@
     <string name="komga" translatable="false">Komga</string>
     <string name="kavita" translatable="false">Kavita</string>
     <string name="suwayomi" translatable="false">Suwayomi</string>
+    <string name="batcave" translatable="false">BatCave</string>
+    <string name="batcave_signed_in">Signed in to BatCave as %1$s</string>
+    <string name="batcave_not_signed_in">Not signed in to BatCave yet</string>
+    <string name="versedb" translatable="false">VerseDB</string>
+    <string name="versedb_token_info">Paste an API token from your VerseDB account. It needs these permissions: read:public, read:user, write:read-status and write:collection.</string>
+    <string name="versedb_signed_in">Signed in to VerseDB as %1$s. Your BatCave comics are sent in the background, which can take a few hours.</string>
+    <string name="metron" translatable="false">Metron</string>
+    <string name="metron_tracker_info">Paste an API token from your Metron account. The BatCave issues you have read are then added to your Metron collection as read. An issue without a known read time gets the time it is sent, and the app can\'t undo that.</string>
+    <string name="metron_signed_in">Signed in to %1$s. Your BatCave comics are sent in the background, which can take a while.</string>
+    <string name="token">Token</string>
+    <string name="get_token">Get a token</string>
+    <string name="locg" translatable="false">League of Comic Geeks</string>
+    <string name="issue_sync_title">Sending read issues to %1$s</string>
+    <string name="issue_sync_step">Comic %1$d of %2$d: %3$s</string>
+    <string name="issue_sync_starting">Starting to send your read issues</string>
+    <string name="issue_sync_waiting">Not everything is sent yet. It continues by itself.</string>
+    <string name="issue_sync_refused">The token is no longer accepted. Sign out and sign in with a new one.</string>
+    <string name="issue_sync_finished">Everything you read is sent</string>
+    <string name="issue_sync_checked">All comics checked</string>
+    <string name="issue_sync_missing">Not found: %1$d</string>
+    <string name="issue_sync_failed">Failed, tried again within a day: %1$d</string>
+    <string name="reading_orders">Reading orders</string>
+    <string name="reading_orders_tab">Orders</string>
+    <string name="order_none">Add a reading order, such as an event or a character, and read it issue by issue</string>
+    <string name="order_add">Add reading order</string>
+    <string name="order_open_file">Open a .cbl file</string>
+    <string name="order_search_hint">Search reading orders</string>
+    <string name="order_membership">In %1$s · %2$d of %3$d read</string>
+    <string name="order_membership_more">In %1$s · %2$d of %3$d read, and %4$d more</string>
+    <string name="order_progress">%1$d of %2$d read</string>
+    <string name="order_next">Next: %1$s</string>
+    <string name="order_finished">Finished</string>
+    <string name="order_continue">Continue: %1$s</string>
+    <string name="order_start">Start: %1$s</string>
+    <string name="order_waiting_until">BatCave had too many requests. Try again at %1$s.</string>
+    <string name="order_found_later">%1$d of %2$d issues found so far. You can start reading now, the rest is found along the way.</string>
+    <string name="order_check_needed">BatCave wants to check your browser first. Open it once, then this goes on.</string>
+    <string name="order_about">About this reading order</string>
+    <string name="order_from_wikipedia">From Wikipedia (CC BY-SA 4.0)</string>
+    <string name="order_contents">%1$d issues from %2$d series.</string>
+    <string name="order_added">Added</string>
+    <string name="order_find_missing">Find missing</string>
+    <string name="order_go_to_next">Go to the next issue</string>
+    <string name="order_getting">Getting %1$s</string>
+    <string name="order_getting_next">Next: %1$s\n\nGetting it from BatCave…</string>
+    <string name="order_not_next">Next: %1$s</string>
+    <string name="order_open_batcave">Open BatCave</string>
+    <string name="order_connection_problem">BatCave could not be reached. Try again in a moment.</string>
+    <string name="order_no_extension">The BatCave extension is not installed, so new issues can\'t be found or opened. Your progress is kept.</string>
+    <string name="order_found">%1$d of %2$d issues found.</string>
+    <plurals name="order_to_choose">
+        <item quantity="one">%1$d comic needs your choice.</item>
+        <item quantity="other">%1$d comics need your choice.</item>
+    </plurals>
+    <string name="order_choose">Choose</string>
+    <string name="order_state_choice">Choose the comic</string>
+    <string name="order_state_no_comic">Not found on BatCave</string>
+    <string name="order_state_no_issue">This issue is not on BatCave</string>
+    <string name="order_state_skipped">Skipped</string>
+    <string name="order_mark_before">Mark everything before it as read</string>
+    <string name="order_mark_before_info">This marks %1$d issues as read, also on the pages of their comics.</string>
+    <string name="order_mark_before_info_account">This marks %1$d issues as read, also on the pages of their comics and on your BatCave account.</string>
+    <string name="order_open_extensions">Open extensions</string>
+    <string name="order_library_choose">Which series do you want in your library?</string>
+    <string name="order_library_replace">%1$s is just this one series, so you can follow it from your library now. Do you still want the reading order?</string>
+    <string name="order_keep">Keep it</string>
+    <string name="order_skip">Skip</string>
+    <string name="order_unskip">Don\'t skip</string>
+    <string name="order_choose_other">Choose another comic</string>
+    <string name="order_open_comic">Open comic</string>
+    <string name="order_hide_read">Hide read issues</string>
+    <string name="order_look_up">Look up missing comics now</string>
+    <string name="order_remove">Remove reading order</string>
+    <string name="order_remove_info">%1$s is removed from the app. What you read stays read.</string>
+    <string name="order_add_info">%1$d issues from %2$d series\n\n%3$s\n\nYou can start reading right away. The app finds the comics on BatCave along the way.</string>
+    <string name="order_not_needed">You don\'t need a reading order for this</string>
+    <string name="order_not_needed_info">%1$s is just one series read from the start: %2$s, %3$d issues.\n\nFind the series on BatCave and read it like any other comic.</string>
+    <string name="order_not_needed_page">You don\'t need this reading order. It\'s just one series read from the start: %1$s, %2$d issues.</string>
+    <string name="order_open_comic_instead">Open the comic instead</string>
+    <string name="order_search_instead">Find on BatCave</string>
+    <string name="order_add_anyway">Add anyway</string>
+    <string name="order_bad_file">This is not a reading list (.cbl) file</string>
+    <string name="order_credit">Lists by the CBL-ReadingLists project on GitHub and the sites named with each</string>
+    <string name="order_pick_title">Which comic is %1$s?</string>
+    <string name="order_pick_needed">Needed for %1$s</string>
+    <string name="order_pick_search">Search BatCave</string>
+    <string name="order_pick_skip">Skip these issues</string>
+    <string name="order_pick_issue">Which one is %1$s?</string>
+    <string name="order_pick_empty">This comic has no issues</string>
+    <string name="order_reading">Continue reading</string>
+    <string name="order_not_started">Not started</string>
+    <string name="order_discover">Discover</string>
+    <string name="order_browse_all">Browse all</string>
+    <string name="order_featured_info">Well-known events and series. Covers from Wikipedia and BatCave.</string>
+    <string name="order_featured_popular">Popular in 2026</string>
+    <string name="order_featured_screen">On screen now</string>
+    <string name="order_featured_coming">Coming to screen</string>
+    <string name="order_featured_marvel">Popular Marvel events</string>
+    <string name="order_featured_dc">Popular DC events</string>
+    <string name="order_featured_start">Good places to start</string>
+    <string name="order_group_runs">Creator runs</string>
+    <string name="order_group_histories">Character &amp; team histories</string>
+    <string name="order_group_other">Other lists</string>
+    <string name="order_see_all">See all %1$d</string>
+    <plurals name="order_about_issues">
+        <item quantity="one">About %d issue</item>
+        <item quantity="other">About %d issues</item>
+    </plurals>
+    <plurals name="order_issues">
+        <item quantity="one">%1$d issue</item>
+        <item quantity="other">%1$d issues</item>
+    </plurals>
+    <string name="locg_export">Export for LoCG</string>
+    <string name="locg_export_info">Shows the BatCave issues you read and makes an Excel file for Bulk Import on the League of Comic Geeks site</string>
+    <string name="locg_section_ready">Ready (%1$d)</string>
+    <string name="locg_section_waiting">Looking up the release date (%1$d)</string>
+    <string name="locg_section_left_out">Left out (%1$d)</string>
+    <string name="locg_mark_read">Mark as read</string>
+    <string name="locg_mark_owned">Add to collection</string>
+    <string name="locg_released">Released %1$s</string>
+    <string name="locg_read_on">Read %1$s</string>
+    <string name="locg_special_edition">Special edition</string>
+    <string name="locg_unread_parts">Not all parts are read</string>
+    <string name="locg_no_date">No release date found</string>
+    <string name="locg_no_edition">No collected edition found</string>
+    <string name="locg_waiting_running">You can save the issues that are ready now.</string>
+    <string name="locg_waiting_until">You can save the issues that are ready now. The rest continues by itself at about %1$s.</string>
+    <string name="locg_waiting_connection">Waiting for an internet connection.</string>
+    <string name="locg_waiting_stopped">Stopped. Choose Look up release dates in the menu to continue.</string>
+    <string name="locg_waiting_problem">Stopped: %1$s. Choose Look up release dates in the menu to try again.</string>
+    <string name="locg_waiting_hours">This can take about %1$d h. A Metron token makes it faster: see Faster date lookup in the settings.</string>
+    <string name="locg_looking_up">Looking up release dates</string>
+    <string name="locg_tick_all">Tick all</string>
+    <string name="locg_untick_all">Untick all</string>
+    <string name="locg_look_up">Look up release dates</string>
+    <string name="locg_stop">Stop looking up dates</string>
+    <string name="locg_show_exported">Show what was exported before</string>
+    <string name="locg_save">Save file (%1$d)</string>
+    <string name="locg_saved">Issues saved: %1$d</string>
+    <string name="locg_saved_info">On the League of Comic Geeks site, go to My Comics &gt; Comics &gt; Bulk Import/Export and choose this file.\n\nThese issues won\'t be shown here again. To see them, choose Show what was exported before in the menu.</string>
+    <string name="locg_saved_waiting">Still being looked up and not in this file: %1$d.</string>
+    <string name="locg_checked_info">All release dates checked. Ready to export: %1$d. Left out: %2$d.</string>
+    <string name="locg_stopped_info">Looking up release dates stopped: %1$s. Open Export for LoCG to try again.</string>
+    <string name="locg_ready_info">Ready to export: %1$d. Still looking up: %2$d.</string>
+    <string name="locg_nothing_new">Nothing new to export</string>
+    <string name="metron_token">Faster date lookup (optional)</string>
+    <string name="metron_token_info">Paste an API token from your Metron account to look up release dates faster.</string>
+    <string name="metron_token_missing">Uses a Metron token. Without it, release dates of older comics come from the Grand Comics Database (comics.org), which can take hours.</string>
+    <string name="metron_token_set">Metron token set. What Metron doesn\'t have comes from the Grand Comics Database (comics.org).</string>
+    <string name="metron_token_refused">Metron didn\'t accept the token. Paste a new one to make this faster.</string>
+    <string name="locg_skip">Skip what is already on LoCG</string>
+    <string name="locg_skip_info">Choose the file you exported from League of Comic Geeks</string>
+    <string name="locg_skip_count">Read on LoCG and skipped: %1$d. Tap to choose a newer file.</string>
     <string name="hikka" translatable="false">Hikka</string>
     <string name="mangabaka" translatable="false">MangaBaka</string>
     <string name="update_tracking_scoring_type">Update %1$s\'s scoring type</string>
@@ -1066,6 +1221,8 @@
     <string name="download_ahead">Download ahead</string>
     <string name="auto_download_while_reading">Auto download while reading</string>
     <string name="download_ahead_info">Only works on entries in library and if the current chapter plus the next one are already downloaded</string>
+    <string name="download_next_while_reading">Download the next chapter while reading</string>
+    <string name="download_next_while_reading_summary">Also works when reading online. Gets one chapter ahead, two pages at a time, for entries in library</string>
     <string name="download_new_chapters">Download new chapters</string>
     <string name="delete_removed_chapters">Delete removed chapters</string>
     <string name="delete_downloaded_if_removed_online">Delete downloaded chapters if the source
@@ -1143,7 +1300,7 @@
     <string name="failed_to_bypass_cloudflare">Failed to bypass Cloudflare</string>
     <string name="please_update_webview">Please update the WebView app for better compatibility</string>
     <!-- Do not translate "WebView" -->
-    <string name="webview_is_required">WebView is required for Tachiyomi</string>
+    <string name="webview_is_required">WebView is required for Grayghost</string>
 
     <!-- App widget -->
     <string name="appwidget_updates_description">See your recently updated library entries</string>

@@ -1,0 +1,27 @@
+{
+"count": 3,
+"next": null,
+"results": [
+{
+"id": 1849447,
+"number": "1",
+"on_sale_date": "2018-09-19",
+"key_date": "2018-11-00",
+"variant_of": null
+},
+{
+"id": 1880652,
+"number": "2",
+"on_sale_date": "2018-12-12",
+"key_date": "2019-02-00",
+"variant_of": null
+},
+{
+"id": 1980493,
+"number": "3",
+"on_sale_date": "2019-06-26",
+"key_date": "2019-08-00",
+"variant_of": null
+}
+]
+}

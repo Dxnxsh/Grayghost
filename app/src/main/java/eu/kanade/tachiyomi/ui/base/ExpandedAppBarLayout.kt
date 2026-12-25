@@ -537,3 +537,6 @@ ExpandedAppBarLayout@JvmOverloads
     }
 
 interface SmallToolbarInterface
+
+/** The toolbar is see-through at the top, and its title only shows after scrolling */
+interface SeeThroughToolbarInterface : SmallToolbarInterface

@@ -221,7 +221,7 @@ class LibraryBadgeDrawable : Drawable() {
     override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 
     companion object {
-        const val MAX_PARTS = 3
+        const val MAX_PARTS = 4
 
         /** The old divider was a 10dp image with the slant across its trailing half */
         private const val DIVIDER_SLANT_DP = 5f

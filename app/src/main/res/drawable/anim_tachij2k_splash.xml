@@ -1,171 +1,216 @@
+<!-- The hat drops into place, then the glasses open below it -->
 <animated-vector
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt">
     <aapt:attr name="android:drawable">
         <vector
-            android:name="vector"
             android:width="256dp"
             android:height="256dp"
-            android:viewportWidth="256"
-            android:viewportHeight="256">
+            android:viewportWidth="166"
+            android:viewportHeight="166">
             <group
-                android:name="main_group"
-                android:pivotX="128"
-                android:pivotY="128"
-                android:scaleX="0.5"
-                android:scaleY="0.5">
-                <group
-                    android:name="group"
-                    android:translateY="32">
-                    <path
-                        android:name="crown"
-                        android:pathData="M 159.8 21.4 C 155.9 21.4 152.7 24.6 152.7 28.5 L 152.7 28.9 C 149.2 29.2 145 30.4 141.5 34 C 141.5 34 134.2 27.2 130.1 18.4 C 132.7 17.3 134.5 14.8 134.5 11.9 C 134.5 8 131.3 4.8 127.4 4.8 C 123.5 4.8 120.3 8 120.3 11.9 C 120.3 14.9 122.1 17.4 124.8 18.5 C 120.8 27.2 113.5 34 113.5 34 C 110.3 30.8 106.6 29.5 103.4 29.1 L 103.4 28.6 C 103.4 24.7 100.2 21.5 96.3 21.5 C 92.4 21.5 89.2 24.7 89.2 28.6 C 89.2 32.5 92.4 35.7 96.3 35.7 C 97.1 35.7 97.8 35.6 98.5 35.4 C 104 46.8 105.7 59.9 105.7 59.9 L 149.4 59.9 C 149.4 59.9 151.1 46.5 156.7 35 C 157.6 35.5 158.7 35.7 159.8 35.7 C 163.7 35.7 166.9 32.5 166.9 28.6 C 166.9 24.7 163.7 21.4 159.8 21.4 Z"
-                        android:fillColor="@color/splashIcon"
-                        android:fillAlpha="0"/>
-                </group>
+                android:name="hat"
+                android:translateY="-18">
                 <path
-                    android:name="path"
-                    android:pathData="M 231.052 55.693 C 231.059 55.696 231.065 55.699 231.071 55.702 C 231.156 55.742 231.233 55.812 231.303 55.922 C 231.945 56.931 232 61.242 232 75.2 L 232 95.3 L 232 95.3 C 232 95.3 232 95.3 232 95.3 C 232 95.3 232 95.3 232 95.3 L 232 95.3 L 232 95.3 C 232 95.3 229.5 56.3 230.4 55.8 C 230.4 55.8 230.4 55.8 230.4 55.8 C 230.591 55.711 230.759 55.654 230.907 55.662 C 230.932 55.663 230.956 55.666 230.98 55.671 C 231.005 55.676 231.029 55.684 231.052 55.693"
+                    android:name="crown"
+                    android:fillAlpha="0"
                     android:fillColor="@color/splashIcon"
-                    android:fillAlpha="0"/>
+                    android:fillType="evenOdd"
+                    android:pathData="M95.36,53.00 L96.60,52.95 L97.40,53.07 L98.70,53.46 L99.90,54.08 L100.80,54.68 L101.45,55.20 L102.60,56.36 L103.33,57.40 L103.92,58.50 L104.43,59.80 L107.12,70.20 L107.62,72.30 L107.61,72.40 L107.50,72.52 L103.60,73.24 L100.90,73.64 L99.70,73.76 L98.50,73.94 L94.40,74.34 L93.50,74.36 L93.10,74.44 L92.20,74.46 L91.40,74.55 L90.20,74.56 L89.40,74.65 L87.00,74.66 L86.10,74.74 L81.00,74.75 L79.00,74.65 L77.50,74.65 L76.70,74.57 L75.50,74.55 L74.80,74.46 L73.80,74.44 L73.30,74.36 L71.30,74.25 L70.80,74.15 L70.20,74.14 L69.80,74.06 L68.20,73.94 L67.80,73.86 L65.50,73.63 L61.50,73.04 L59.10,72.63 L58.90,72.50 L58.89,72.30 L59.39,70.30 L61.78,61.70 L61.98,61.10 L62.56,59.80 L63.08,58.90 L63.66,58.10 L65.00,56.65 L66.50,55.36 L67.50,54.68 L68.50,54.08 L69.60,53.59 L70.70,53.27 L71.50,53.15 L73.80,53.15 L75.90,53.47 L77.90,53.87 L80.00,54.37 L82.40,55.09 L84.00,55.66 L85.50,56.29 L86.70,56.98 L88.00,57.86 L89.20,58.77 L93.30,62.15 L93.90,62.42 L94.60,62.54 L95.10,62.41 L95.50,62.22 L96.00,61.71 L96.13,61.10 L95.92,60.50 L94.50,59.16 L93.30,58.16 L91.50,56.78 L89.64,55.60 L89.54,55.50 L89.54,55.40 L90.10,55.08 L93.80,53.40 L94.50,53.17 Z"/>
                 <path
-                    android:name="path_1"
-                    android:pathData="M 165.7 106.2 C 162.6 126.1 150.9 164.7 138.4 196.4 L 131.8 212.8 L 129.1 239.7 L 157.2 236.8 C 157.2 236.8 173.3 211.9 173.3 211.6 C 173.6 211 175.9 206 178.3 200.5 C 180.7 195 185.4 183.1 188.7 174 C 195.1 156.5 209 112.9 209 110.4 C 209 109.2 204.6 107.7 188.9 103.8 C 177.8 101 168.2 98.9 167.6 98.9 C 167.2 98.9 166.3 102.2 165.7 106.2 Z"
+                    android:name="brim"
+                    android:fillAlpha="0"
                     android:fillColor="@color/splashIcon"
-                    android:fillAlpha="0"/>
+                    android:fillType="evenOdd"
+                    android:pathData="M55.01,78.70 L55.60,78.63 L55.68,78.70 L55.69,78.80 L55.01,80.70 L55.01,80.90 L55.10,81.00 L57.20,81.73 L60.30,82.53 L62.20,82.93 L65.60,83.54 L69.90,84.14 L71.70,84.34 L72.30,84.36 L72.80,84.45 L74.60,84.56 L75.00,84.64 L75.90,84.65 L76.50,84.75 L77.50,84.75 L78.10,84.84 L79.80,84.85 L81.20,84.95 L88.70,84.94 L89.40,84.85 L90.80,84.85 L91.50,84.75 L92.50,84.75 L93.10,84.65 L93.90,84.65 L98.80,84.14 L102.20,83.64 L104.90,83.13 L108.60,82.22 L110.20,81.73 L111.29,81.30 L111.35,81.20 L111.33,81.00 L110.62,78.90 L110.70,78.77 L111.00,78.76 L114.30,79.37 L118.70,80.28 L123.30,81.38 L126.80,82.37 L129.80,83.39 L131.30,84.06 L131.72,84.30 L132.17,84.70 L132.39,85.00 L132.44,85.30 L132.30,85.70 L132.00,86.04 L131.20,86.56 L130.50,86.90 L129.70,87.23 L127.40,88.03 L123.60,89.12 L118.60,90.33 L113.70,91.33 L108.30,92.23 L103.10,92.94 L100.30,93.24 L99.70,93.26 L99.30,93.34 L98.70,93.35 L95.70,93.64 L94.80,93.66 L94.20,93.75 L86.50,94.05 L81.00,94.05 L78.80,93.95 L77.20,93.95 L76.00,93.85 L74.90,93.85 L74.00,93.75 L73.00,93.74 L72.50,93.66 L71.60,93.65 L71.00,93.56 L70.10,93.54 L69.50,93.46 L68.80,93.44 L68.30,93.35 L67.60,93.34 L66.00,93.16 L65.30,93.14 L63.30,92.94 L63.00,92.87 L60.70,92.63 L56.00,92.03 L51.40,91.33 L45.90,90.33 L41.10,89.23 L37.20,88.11 L34.91,87.20 L34.10,86.72 L33.70,86.34 L33.48,85.90 L33.48,85.60 L33.59,85.30 L33.80,85.00 L34.30,84.56 L35.70,83.78 L36.60,83.38 L38.70,82.59 L41.30,81.77 L45.40,80.66 L50.30,79.57 Z"/>
+            </group>
+            <group
+                android:name="glasses"
+                android:pivotX="82.8"
+                android:pivotY="101.7"
+                android:scaleX="0.2"
+                android:scaleY="0.2">
                 <path
-                    android:name="path_5"
-                    android:pathData="M 62.8 105.7 C 52.9 109.4 44.9 113 44.9 113.6 C 44.9 114.3 46.2 117.7 47.8 121.3 C 55.4 138.1 67.4 179.7 70.7 200.7 C 71.3 204.8 72.2 208.1 72.8 208.1 C 73.4 208.1 82.7 205.1 93.6 201.4 C 107.7 196.5 113.3 194.2 113.3 193.1 C 113.3 190.1 96.4 135.2 88.4 112.4 C 84.8 102.3 83.3 98.9 82 99 C 81.2 99 72.6 102 62.8 105.7 Z"
+                    android:name="arm_left"
+                    android:fillAlpha="0"
                     android:fillColor="@color/splashIcon"
-                    android:fillAlpha="0"/>
+                    android:fillType="evenOdd"
+                    android:pathData="M53.60,98.40 L53.90,98.36 L57.90,98.84 L58.50,98.87 L59.28,99.00 L59.33,99.10 L59.30,99.20 L58.69,100.60 L58.37,101.80 L58.26,102.40 L58.17,104.00 L58.10,104.19 L57.90,104.25 L56.80,104.14 L55.80,103.94 L54.80,103.43 L54.10,102.75 L53.75,102.10 L53.46,101.20 L53.45,98.70 L53.51,98.50 Z"/>
                 <path
-                    android:name="path_6"
-                    android:pathData="M 12.6 212.8 L 12.6 212.8 L 12.6 250.8 L 12.6 250.8 L 12.6 213.609 L 12.6 212.8"
+                    android:name="lens_left"
+                    android:fillAlpha="0"
                     android:fillColor="@color/splashIcon"
-                    android:fillAlpha="0"/>
+                    android:fillType="evenOdd"
+                    android:pathData="M67.66,95.80 L68.10,95.75 L69.40,95.76 L70.20,95.86 L71.50,96.16 L72.80,96.67 L74.12,97.50 L74.70,97.95 L75.10,98.36 L75.64,99.00 L76.11,99.70 L76.72,101.00 L76.94,101.70 L77.15,102.70 L77.15,104.70 L76.92,105.80 L76.72,106.50 L76.43,107.20 L76.00,108.04 L75.40,108.93 L74.70,109.74 L73.90,110.44 L72.70,111.21 L71.50,111.72 L70.30,112.03 L69.60,112.14 L67.80,112.14 L67.00,112.03 L65.80,111.72 L64.60,111.22 L63.90,110.81 L63.10,110.23 L62.06,109.20 L61.69,108.70 L61.10,107.70 L60.68,106.80 L60.47,106.20 L60.16,104.60 L60.16,103.10 L60.26,102.40 L60.48,101.50 L60.78,100.70 L61.18,99.90 L61.60,99.20 L62.06,98.60 L62.90,97.76 L63.70,97.17 L64.60,96.66 L65.80,96.17 L66.60,95.96 Z"/>
                 <path
-                    android:name="path_3"
-                    android:pathData="M 126.6 93.2 C 198.2 93.2 223.5 93.9 229.9 95.7 L 232 96.3 L 232 76.2 C 232 57.4 231.9 56.1 230.4 56.8 C 229.5 57.3 210.5 57.7 188.2 57.9 L 149.7 58.2 L 149 34.9 L 106.1 34.9 L 105.2 58.3 L 65 57.9 C 42.8 57.7 23.8 57.2 22.9 56.8 C 21.3 56 21.2 57.4 21.2 76.2 L 21.2 96.3 L 23.4 95.7 C 29.7 93.9 55 93.2 126.6 93.2 Z M 82 100 C 81.2 100 72.6 103 62.8 106.7 C 52.9 110.4 44.9 114 44.9 114.6 C 44.9 115.3 46.2 118.7 47.8 122.3 C 55.4 139.1 67.4 180.7 70.7 201.7 C 71.3 205.8 72.2 209.1 72.8 209.1 C 73.4 209.1 82.7 206.1 93.6 202.4 C 107.7 197.5 113.3 195.2 113.3 194.1 C 113.3 191.1 96.4 136.2 88.4 113.4 C 84.8 103.3 83.3 99.9 82 100 Z"
+                    android:name="bridge"
+                    android:fillAlpha="0"
                     android:fillColor="@color/splashIcon"
-                    android:fillAlpha="0.25"/>
+                    android:fillType="evenOdd"
+                    android:pathData="M78.58,100.00 L79.60,99.95 L85.70,99.96 L87.10,100.00 L87.20,100.10 L87.20,100.20 L86.78,101.70 L86.57,102.90 L86.55,104.20 L86.50,104.40 L86.40,104.43 L86.30,104.37 L85.70,103.87 L85.28,103.60 L84.70,103.36 L81.40,103.35 L80.90,103.38 L80.60,103.48 L80.10,103.78 L79.30,104.39 L79.20,104.44 L79.10,104.41 L79.06,104.20 L79.04,102.50 L78.82,101.40 L78.48,100.20 L78.49,100.10 Z"/>
                 <path
-                    android:name="path_4"
-                    android:pathData="M 172.6 213.8 C 173.1 213.1 173.3 212.6 173.3 212.6 C 173.6 212 175.9 207 178.3 201.5 C 180.7 196 185.4 184.1 188.7 175 C 195.1 157.5 209 113.9 209 111.4 C 209 110.2 204.6 108.7 188.9 104.8 C 177.8 102 168.2 99.9 167.6 99.9 C 167.2 99.9 166.3 103.2 165.7 107.2 C 162.6 127.1 150.9 165.7 138.4 197.4 L 131.8 213.8 L 12.6 213.8 L 12.6 251.8 L 243.4 251.8 L 243.4 213.8 L 172.6 213.8 Z"
+                    android:name="lens_right"
+                    android:fillAlpha="0"
                     android:fillColor="@color/splashIcon"
-                    android:fillAlpha="0.25"/>
+                    android:fillType="evenOdd"
+                    android:pathData="M96.42,95.80 L97.30,95.78 L98.30,95.86 L99.80,96.17 L101.38,96.80 L101.90,97.08 L102.60,97.57 L103.54,98.40 L104.03,99.00 L104.62,99.90 L105.21,101.30 L105.54,102.80 L105.54,104.70 L105.22,106.20 L104.81,107.30 L104.52,107.90 L103.64,109.20 L102.91,110.00 L102.34,110.50 L101.10,111.32 L100.40,111.64 L99.30,112.02 L97.50,112.34 L96.60,112.35 L96.20,112.26 L95.70,112.24 L94.20,111.90 L93.20,111.52 L92.60,111.22 L92.00,110.84 L91.10,110.14 L90.76,109.80 L89.96,108.80 L89.68,108.40 L89.30,107.67 L88.90,106.70 L88.67,105.90 L88.46,104.50 L88.46,103.40 L88.56,102.60 L88.87,101.40 L89.18,100.60 L89.58,99.80 L90.45,98.60 L91.20,97.85 L91.70,97.46 L93.00,96.68 L94.30,96.18 L95.80,95.86 Z"/>
+                <path
+                    android:name="arm_right"
+                    android:fillAlpha="0"
+                    android:fillColor="@color/splashIcon"
+                    android:fillType="evenOdd"
+                    android:pathData="M111.41,98.40 L111.80,98.35 L112.10,98.40 L112.20,98.50 L112.28,98.80 L112.24,101.30 L112.13,101.70 L111.78,102.50 L111.40,102.98 L110.97,103.40 L110.50,103.71 L110.00,103.93 L109.60,104.04 L108.20,104.23 L107.60,104.22 L107.51,104.10 L107.44,102.50 L107.23,101.30 L106.75,99.90 L106.42,99.20 L106.40,99.10 L106.46,99.00 Z"/>
             </group>
         </vector>
     </aapt:attr>
-    <target android:name="path_1">
+    <target android:name="hat">
         <aapt:attr name="android:animation">
             <set>
                 <objectAnimator
-                    android:propertyName="pathData"
-                    android:startOffset="425"
-                    android:duration="250"
-                    android:valueFrom="M 131.2 214.4 C 131.185 214.554 131.169 214.708 131.154 214.863 L 128.5 241.3 L 156.7 238.4 L 172.8 213.2 C 172.8 213.2 172.8 213.2 172.8 213.2 C 172.8 213.2 172.8 213.2 172.8 213.2 C 172.8 213.2 172.8 213.2 172.8 213.2 C 172.8 213.2 172.8 213.2 172.8 213.2 C 165.68 213.405 158.56 213.611 151.44 213.816 C 144.916 214.004 138.393 214.193 131.869 214.381 C 131.646 214.387 131.423 214.394 131.2 214.4 L 131.2 214.4"
-                    android:valueTo="M 165.7 106.2 C 162.6 126.1 150.9 164.7 138.4 196.4 L 131.8 212.8 L 129.1 239.7 L 157.2 236.8 C 157.2 236.8 173.3 211.9 173.3 211.6 C 173.6 211 175.9 206 178.3 200.5 C 180.7 195 185.4 183.1 188.7 174 C 195.1 156.5 209 112.9 209 110.4 C 209 109.2 204.6 107.7 188.9 103.8 C 177.8 101 168.2 98.9 167.6 98.9 C 167.2 98.9 166.3 102.2 165.7 106.2 L 165.7 106.2"
-                    android:valueType="pathType"
-                    android:interpolator="@android:interpolator/fast_out_slow_in"/>
-                <objectAnimator
-                    android:propertyName="fillAlpha"
-                    android:startOffset="450"
-                    android:duration="1"
-                    android:valueFrom="0"
-                    android:valueTo="1"
+                    android:propertyName="translateY"
+                    android:startOffset="0"
+                    android:duration="380"
+                    android:valueFrom="-18"
+                    android:valueTo="0"
                     android:valueType="floatType"
-                    android:interpolator="@android:interpolator/fast_out_slow_in"/>
-            </set>
-        </aapt:attr>
-    </target>
-    <target android:name="path_6">
-        <aapt:attr name="android:animation">
-            <set>
+                    android:interpolator="@android:interpolator/accelerate_quad"/>
                 <objectAnimator
-                    android:propertyName="pathData"
-                    android:startOffset="250"
-                    android:duration="250"
-                    android:valueFrom="M 12.6 212.8 L 12.6 212.8 L 12.6 250.8 L 12.6 250.8 L 12.6 213.609 L 12.6 212.8"
-                    android:valueTo="M 72.3 212.8 L 12.6 212.8 L 12.6 250.8 L 243.4 250.8 L 243.4 212.8 L 72.3 212.8"
-                    android:valueType="pathType"
-                    android:interpolator="@android:anim/accelerate_interpolator"/>
-                <objectAnimator
-                    android:propertyName="fillAlpha"
-                    android:startOffset="250"
-                    android:duration="1"
+                    android:propertyName="translateY"
+                    android:startOffset="380"
+                    android:duration="90"
                     android:valueFrom="0"
-                    android:valueTo="1"
+                    android:valueTo="-5"
                     android:valueType="floatType"
-                    android:interpolator="@android:interpolator/fast_out_slow_in"/>
-            </set>
-        </aapt:attr>
-    </target>
-    <target android:name="path">
-        <aapt:attr name="android:animation">
-            <set>
+                    android:interpolator="@android:interpolator/decelerate_quad"/>
                 <objectAnimator
-                    android:propertyName="pathData"
-                    android:startOffset="250"
-                    android:duration="250"
-                    android:valueFrom="M 231.052 55.693 C 231.059 55.696 231.065 55.699 231.071 55.702 C 231.156 55.742 231.233 55.812 231.303 55.922 C 231.945 56.931 232 61.242 232 75.2 L 232 95.3 L 232 95.3 C 232 95.3 232 95.3 232 95.3 C 232 95.3 232 95.3 232 95.3 L 232 95.3 L 232 95.3 C 232 95.3 229.5 56.3 230.4 55.8 C 230.4 55.8 230.4 55.8 230.4 55.8 C 230.591 55.711 230.759 55.654 230.907 55.662 C 230.932 55.663 230.956 55.666 230.98 55.671 C 231.005 55.676 231.029 55.684 231.052 55.693"
-                    android:valueTo="M 105.6 57.3 C 92.067 57.167 78.533 57.033 65 56.9 C 42.8 56.7 23.8 56.2 22.9 55.8 C 21.3 55 21.2 56.4 21.2 75.2 L 21.2 95.3 L 23.4 94.7 C 29.7 92.9 55 92.2 126.6 92.2 C 198.2 92.2 223.5 92.9 229.9 94.7 L 232 95.3 L 232 75.2 C 232 56.4 231.9 55.1 230.4 55.8 C 229.5 56.3 210.5 56.7 188.2 56.9 C 174.7 57 161.2 57.1 147.7 57.2 C 133.667 57.233 119.633 57.267 105.6 57.3 C 105.6 57.3 105.6 57.3 105.6 57.3"
-                    android:valueType="pathType"
-                    android:interpolator="@android:anim/accelerate_interpolator"/>
-                <objectAnimator
-                    android:propertyName="fillAlpha"
-                    android:startOffset="250"
-                    android:duration="1"
-                    android:valueFrom="0"
-                    android:valueTo="1"
+                    android:propertyName="translateY"
+                    android:startOffset="470"
+                    android:duration="90"
+                    android:valueFrom="-5"
+                    android:valueTo="0"
                     android:valueType="floatType"
-                    android:interpolator="@android:interpolator/fast_out_slow_in"/>
+                    android:interpolator="@android:interpolator/accelerate_quad"/>
             </set>
-        </aapt:attr>
-    </target>
-    <target android:name="path_5">
-        <aapt:attr name="android:animation">
-            <set>
-                <objectAnimator
-                    android:propertyName="pathData"
-                    android:startOffset="450"
-                    android:duration="225"
-                    android:valueFrom="M 62.8 105.7 C 52.9 109.4 44.9 113 44.9 113.6 C 44.9 113.6 44.9 113.6 44.9 113.6 C 44.9 113.6 44.9 113.6 44.9 113.6 C 44.9 113.6 44.9 113.6 44.9 113.6 C 44.9 113.624 44.945 113.629 45.033 113.616 C 47.46 113.265 82.363 99.262 82.03 99.003 C 82.026 99 82.016 98.999 82 99 C 82 99 82 99 82 99 C 81.2 99 72.6 102 62.8 105.7 Z"
-                    android:valueTo="M 62.8 105.7 C 52.9 109.4 44.9 113 44.9 113.6 C 44.9 114.3 46.2 117.7 47.8 121.3 C 55.4 138.1 67.4 179.7 70.7 200.7 C 71.3 204.8 72.2 208.1 72.8 208.1 C 73.4 208.1 82.7 205.1 93.6 201.4 C 107.7 196.5 113.3 194.2 113.3 193.1 C 113.3 190.1 96.4 135.2 88.4 112.4 C 84.8 102.3 83.3 98.9 82 99 C 81.2 99 72.6 102 62.8 105.7 Z"
-                    android:valueType="pathType"
-                    android:interpolator="@android:interpolator/fast_out_slow_in"/>
-                <objectAnimator
-                    android:propertyName="fillAlpha"
-                    android:startOffset="450"
-                    android:duration="1"
-                    android:valueFrom="0"
-                    android:valueTo="1"
-                    android:valueType="floatType"
-                    android:interpolator="@android:interpolator/fast_out_slow_in"/>
-            </set>
-        </aapt:attr>
-    </target>
-    <target android:name="group">
-        <aapt:attr name="android:animation">
-            <objectAnimator
-                android:propertyName="translateY"
-                android:startOffset="550"
-                android:duration="225"
-                android:valueFrom="32"
-                android:valueTo="0"
-                android:valueType="floatType"
-                android:interpolator="@android:interpolator/linear_out_slow_in"/>
         </aapt:attr>
     </target>
     <target android:name="crown">
         <aapt:attr name="android:animation">
-            <objectAnimator
-                android:propertyName="fillAlpha"
-                android:startOffset="550"
-                android:duration="100"
-                android:valueFrom="0"
-                android:valueTo="1"
-                android:valueType="floatType"
-                android:interpolator="@android:interpolator/fast_out_slow_in"/>
+            <set>
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:startOffset="0"
+                    android:duration="200"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"/>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="brim">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:startOffset="0"
+                    android:duration="200"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"/>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="glasses">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:startOffset="400"
+                    android:duration="330"
+                    android:valueFrom="0.2"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"/>
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:startOffset="400"
+                    android:duration="330"
+                    android:valueFrom="0.2"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"/>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="arm_left">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:startOffset="400"
+                    android:duration="180"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"/>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="lens_left">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:startOffset="400"
+                    android:duration="180"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"/>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="bridge">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:startOffset="400"
+                    android:duration="180"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"/>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="lens_right">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:startOffset="400"
+                    android:duration="180"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"/>
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="arm_right">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:startOffset="400"
+                    android:duration="180"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"/>
+            </set>
         </aapt:attr>
     </target>
 </animated-vector>

@@ -36,6 +36,7 @@ import eu.kanade.tachiyomi.util.system.isInNightMode
 import eu.kanade.tachiyomi.util.system.launchIO
 import eu.kanade.tachiyomi.util.system.launchUI
 import eu.kanade.tachiyomi.util.system.topCutoutInset
+import eu.kanade.tachiyomi.util.system.withIOContext
 import eu.kanade.tachiyomi.util.system.withUIContext
 import eu.kanade.tachiyomi.util.view.backgroundColor
 import eu.kanade.tachiyomi.util.view.isVisibleOnScreen
@@ -417,6 +418,8 @@ class PagerPageHolder(
         ) {
             handler.postDelayed(
                 {
+                    // Its image is freed once the page is out of reach, which can be before this runs
+                    if (!isReady) return@postDelayed
                     val point =
                         when (viewer.config.imageZoomType) {
                             ZoomType.Left -> if (forward) PointF(0F, 0F) else PointF(sWidth.toFloat(), 0F)
@@ -438,11 +441,11 @@ class PagerPageHolder(
                             rootInsets?.bottomCutoutInset()?.toFloat() ?: 0f
                         }
                     val targetScale = (height.toFloat() - topInsets - bottomInsets) / sHeight.toFloat()
-                    animateScaleAndCenter(min(targetScale, minScale * 2), point)!!
-                        .withDuration(500)
-                        .withEasing(SubsamplingScaleImageView.EASE_IN_OUT_QUAD)
-                        .withInterruptible(true)
-                        .start()
+                    animateScaleAndCenter(min(targetScale, minScale * 2), point)
+                        ?.withDuration(500)
+                        ?.withEasing(SubsamplingScaleImageView.EASE_IN_OUT_QUAD)
+                        ?.withInterruptible(true)
+                        ?.start()
                 },
                 500,
             )
@@ -598,7 +601,7 @@ class PagerPageHolder(
                                 }
                                 // if the user switches to automatic when pages are already cached, the bg needs to be loaded
                                 else {
-                                    val bytesArray = openStream.readBytes()
+                                    val bytesArray = withIOContext { openStream.use { it.readBytes() } }
                                     val bytesStream = bytesArray.inputStream()
                                     setImage(bytesStream, false, imageConfig)
                                     closeStreams(bytesStream)
@@ -663,15 +666,13 @@ class PagerPageHolder(
     private suspend fun setBG(bytesArray: ByteArray): Drawable =
         withContext(Default) {
             val preferences by injectLazy<PreferencesHelper>()
-            ImageUtil.autoSetBackground(
-                BitmapFactory.decodeByteArray(
-                    bytesArray,
-                    0,
-                    bytesArray.size,
-                ),
-                preferences.readerTheme().get() == 2,
-                context,
-            )
+            // As large as the page itself and only looked at here, so don't leave it to be collected some day
+            val bitmap: Bitmap? = BitmapFactory.decodeByteArray(bytesArray, 0, bytesArray.size)
+            try {
+                ImageUtil.autoSetBackground(bitmap, preferences.readerTheme().get() == 2, context)
+            } finally {
+                bitmap?.recycle()
+            }
         }
 
     /**

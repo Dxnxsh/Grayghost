@@ -1,0 +1,34 @@
+{
+"count": 4,
+"next": null,
+"results": [
+{
+"id": 1454936,
+"number": "1",
+"on_sale_date": "2015-09-09",
+"key_date": "2015-09-09",
+"variant_of": null
+},
+{
+"id": 1484980,
+"number": "2",
+"on_sale_date": "2015-10-28",
+"key_date": "2015-10-28",
+"variant_of": null
+},
+{
+"id": 1524745,
+"number": "3",
+"on_sale_date": "2016-01-13",
+"key_date": "2016-01-13",
+"variant_of": null
+},
+{
+"id": 1537772,
+"number": "4",
+"on_sale_date": "2016-02-17",
+"key_date": "2016-02-17",
+"variant_of": null
+}
+]
+}

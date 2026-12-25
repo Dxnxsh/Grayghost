@@ -209,22 +209,24 @@ class TrackingBottomSheet(
     }
 
     private fun openInBrowser(position: Int) {
-        val track = adapter?.getItem(position)?.track ?: return
+        val item = adapter?.getItem(position) ?: return
+        val track = item.track ?: return
         if (controller.isNotOnline()) {
             dismiss()
             return
         }
 
         if (track.tracking_url.isNotBlank()) {
-            activity.openInBrowser(track.tracking_url.toUri())
+            activity.openInBrowser(item.service.webUrl(track).toUri())
             controller.refreshTracker = position
         }
     }
 
     override fun onCopyLinkClick(position: Int) {
-        val track = adapter?.getItem(position)?.track ?: return
+        val item = adapter?.getItem(position) ?: return
+        val track = item.track ?: return
         if (track.tracking_url.isBlank()) return
-        controller.copyContentToClipboard(track.tracking_url, R.string.link, true)
+        controller.copyContentToClipboard(item.service.webUrl(track), R.string.link, true)
     }
 
     override fun onTogglePrivateClick(position: Int) {

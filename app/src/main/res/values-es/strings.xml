@@ -706,7 +706,7 @@
     <string name="bottom">Inferior</string>
     <string name="beta">BETA</string>
     <string name="added_to_">Añadido a %1$s</string>
-    <string name="webview_is_required">WebView es requerido para usar Tachiyomi</string>
+    <string name="webview_is_required">WebView es requerido para usar Grayghost</string>
     <string name="ask_on_chapters_page">Eliminar en actualizaciones globales, preguntar en páginas de capítulos</string>
     <string name="delete_downloaded_if_removed_online">Eliminar capítulos descargados si la fuente ha removido los capítulos de la red</string>
     <string name="couldnt_download_low_space">No fue posible descargar capítulos debido a poco almacenamiento</string>
@@ -823,8 +823,8 @@
     <string name="global_updates">Actualizaciones globales</string>
     <string name="open_random_series">Abrir una serie aleatoria</string>
     <string name="show_number_of_items">Mostrar el número de elementos</string>
-    <string name="external_storage_download_notice">TachiyomiJ2K requiere acceso a todos los archivos para descargar capítulos. Toque aquí y, acto seguido, active \"Acceso a todos los archivos.\"</string>
-    <string name="external_storage_permission_notice">TachiyomiJ2K requiere acceso a todos los archivos en Android 11 para descargar los capítulos, crear las copias de seguridad automáticas y leer las series locales.
+    <string name="external_storage_download_notice">Grayghost requiere acceso a todos los archivos para descargar capítulos. Toque aquí y, acto seguido, active \"Acceso a todos los archivos.\"</string>
+    <string name="external_storage_permission_notice">Grayghost requiere acceso a todos los archivos en Android 11 para descargar los capítulos, crear las copias de seguridad automáticas y leer las series locales.
 \n
 \nEn la siguiente pantalla, activa \"Permitir el acceso para gestionar todos los archivos\"</string>
     <string name="all_files_permission_required">Se necesita el permiso de archivos</string>
@@ -911,7 +911,7 @@
     <string name="ext_installer_shizuku_stopped">Shizuku no está activo</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Instala e inicia Shizuku para utilizar Shizuku como instalador de extensiones.</string>
     <string name="lime_time">Lima limonera</string>
-    <string name="download_queue_size_warning">Advertencia: Las descargas grandes pueden llevar a que las fuentes se vuelvan cada vez más lentas y en casos extremos que los servidores limiten o impidan el acceso a Tachiyomi. Toca aquí para más información.</string>
+    <string name="download_queue_size_warning">Advertencia: Las descargas grandes pueden llevar a que las fuentes se vuelvan cada vez más lentas y en casos extremos que los servidores limiten o impidan el acceso a Grayghost. Toca aquí para más información.</string>
     <string name="every_3_days">Cada 3 días</string>
     <string name="save_chapters_as_cbz">Guardar como archivo CBZ</string>
     <string name="publishing_finished">Publicación finalizada</string>
@@ -1093,7 +1093,7 @@
     <string name="ext_revoke_trust">Revocar extensiones desconocidas de confianza</string>
     <string name="open_source_repo">Repositorio de código abierto</string>
     <string name="action_add_repo">Añadir repositorio</string>
-    <string name="action_add_repo_message">Añade repositorios adicionales a Tachiyomi. Debe ser una URL que termine en \"index.min.json\"</string>
+    <string name="action_add_repo_message">Añade repositorios adicionales a Grayghost. Debe ser una URL que termine en \"index.min.json\"</string>
     <string name="extension_repos">Repositorios de extensiones</string>
     <plurals name="num_repos">
         <item quantity="one">%d repo</item>

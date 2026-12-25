@@ -17,7 +17,7 @@ if (gradle.startParameter.taskRequests.toString().contains("Standard")) {
     apply<com.google.gms.googleservices.GoogleServicesPlugin>()
 }
 
-val supportedAbis = setOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+val supportedAbis = setOf("armeabi-v7a", "arm64-v8a")
 
 android {
     compileSdk = AndroidVersions.compileSdk
@@ -64,10 +64,23 @@ android {
             versionNameSuffix = "-d${getCommitCount()}"
         }
         getByName("release") {
-            applicationIdSuffix = ".j2k"
+            // Installs next to the official app; signed with this machine's debug key
+            applicationIdSuffix = ".j2k.batcave"
+            signingConfig = signingConfigs.getByName("debug")
+            // This build has no Firebase project, so nothing may be uploaded to one
+            configure<com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension> {
+                mappingFileUploadEnabled = false
+            }
             isShrinkResources = true
             isMinifyEnabled = true
             proguardFiles("proguard-android-optimize.txt", "proguard-rules.pro")
+        }
+        // The same app as release, installing over it, but without the slow shrinking: see quick.sh
+        create("quick") {
+            initWith(getByName("release"))
+            isShrinkResources = false
+            isMinifyEnabled = false
+            matchingFallbacks += "release"
         }
         create("beta") {
             initWith(getByName("release"))
@@ -128,6 +141,9 @@ android {
 }
 
 dependencies {
+    testImplementation(kotlin("test"))
+    testImplementation("junit:junit:4.13.2")
+
     // Compose
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.compose.foundation:foundation:1.11.4")
@@ -259,8 +275,8 @@ dependencies {
     val fastAdapterVersion = "5.7.0"
     implementation("com.mikepenz:fastadapter:$fastAdapterVersion")
     implementation("com.mikepenz:fastadapter-extensions-binding:$fastAdapterVersion")
-    implementation("com.github.arkon.FlexibleAdapter:flexible-adapter:c8013533")
-    implementation("com.github.arkon.FlexibleAdapter:flexible-adapter-ui:c8013533")
+    implementation("com.github.arkon.FlexibleAdapter:flexible-adapter:3268efe423")
+    implementation("com.github.arkon.FlexibleAdapter:flexible-adapter-ui:3268efe423")
     implementation("com.nightlynexus.viewstatepageradapter:viewstatepageradapter:1.1.0")
     implementation("com.github.mthli:Slice:v1.2")
     implementation("io.noties.markwon:core:4.6.2")
