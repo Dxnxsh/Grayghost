@@ -2,15 +2,15 @@ object AndroidVersions {
     const val compileSdk = 37
     const val minSdk = 26
     const val targetSdk = 37
-    const val versionCode = 113
-    const val versionName = "1.8.1"
+    // Based on TachiyomiJ2K 1.8.1 (113). Goes on from its number, as Migrations.kt depends on it
+    const val versionCode = 114
+    const val versionName = "1.0.0"
     const val ndk = "28.2.13676358"
     const val kotlin = "2.3.10"
 }
 
 object Plugins {
     const val androidApplication = "com.android.application"
-    const val googleServices = "com.google.gms.google-services"
     const val kapt = "kapt"
     const val kotlinParcelize = "kotlin-parcelize"
     const val kotlinAndroid = "android"

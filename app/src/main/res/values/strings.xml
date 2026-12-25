@@ -1148,6 +1148,11 @@
     <!-- About section -->
     <string name="version">Version</string>
     <string name="build_time">Build time</string>
+    <string name="crash_reports_ask">Send crash reports?</string>
+    <string name="crash_reports_ask_info">When Grayghost crashes, a report can be sent to its developer through Google Firebase, to help fix the problem. It has the error, the app version and details of your device. The error can include the address of a page that was open.\n\nYou can change this at any time in Settings &gt; Security and privacy.</string>
+    <string name="crash_reports_send">Send</string>
+    <string name="crash_reports_dont_send">Don\'t send</string>
+    <string name="crash_reports_summary">Sends the error, the app version and details of your device to the developer through Google Firebase. Off unless you turn it on</string>
     <string name="send_crash_report">Send crash reports</string>
     <string name="helps_fix_bugs">Helps fix any bugs. No sensitive data will be sent</string>
     <string name="whats_new_this_release">What\'s new in this release</string>

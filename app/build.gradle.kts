@@ -8,13 +8,13 @@ plugins {
     id(Plugins.kotlinParcelize)
     id(Plugins.kotlinSerialization)
     id("com.google.android.gms.oss-licenses-plugin")
-    id(Plugins.googleServices) apply false
-    id("com.google.firebase.crashlytics")
     id("org.jetbrains.kotlin.plugin.compose") version AndroidVersions.kotlin // this version matches your Kotlin version
 }
 
-if (gradle.startParameter.taskRequests.toString().contains("Standard")) {
-    apply<com.google.gms.googleservices.GoogleServicesPlugin>()
+// Crash reports go to the project in this file. It isn't in the repository, so that other builds don't report to ours
+if (file("google-services.json").exists() && gradle.startParameter.taskRequests.toString().contains("Standard")) {
+    apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
 }
 
 val supportedAbis = setOf("armeabi-v7a", "arm64-v8a")
@@ -26,7 +26,7 @@ android {
     defaultConfig {
         minSdk = AndroidVersions.minSdk
         targetSdk = AndroidVersions.targetSdk
-        applicationId = "eu.kanade.tachiyomi"
+        applicationId = "app.grayghost"
         versionCode = AndroidVersions.versionCode
         versionName = AndroidVersions.versionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -60,24 +60,20 @@ android {
 
     buildTypes {
         getByName("debug") {
-            applicationIdSuffix = ".debugJ2K"
+            applicationIdSuffix = ".debug"
             versionNameSuffix = "-d${getCommitCount()}"
         }
         getByName("release") {
-            // Installs next to the official app; signed with this machine's debug key
-            applicationIdSuffix = ".j2k.batcave"
+            // Signed with this machine's debug key, which release.sh replaces
             signingConfig = signingConfigs.getByName("debug")
-            // This build has no Firebase project, so nothing may be uploaded to one
-            configure<com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension> {
-                mappingFileUploadEnabled = false
-            }
             isShrinkResources = true
             isMinifyEnabled = true
             proguardFiles("proguard-android-optimize.txt", "proguard-rules.pro")
         }
-        // The same app as release, installing over it, but without the slow shrinking: see quick.sh
+        // For trying out changes, without the slow shrinking. Installs next to the release, which has another key
         create("quick") {
             initWith(getByName("release"))
+            applicationIdSuffix = ".dev"
             isShrinkResources = false
             isMinifyEnabled = false
             matchingFallbacks += "release"
@@ -183,8 +179,6 @@ dependencies {
     implementation("androidx.multidex:multidex:2.0.1")
 
     implementation(platform("com.google.firebase:firebase-bom:34.16.0"))
-
-    implementation("com.google.firebase:firebase-analytics")
     implementation("com.google.firebase:firebase-crashlytics")
 
     val lifecycleVersion = "2.11.0"

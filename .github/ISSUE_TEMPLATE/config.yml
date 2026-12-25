@@ -1,11 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: ⚠️ Extension/source issue
-    url: https://mihon.app/docs/faq/browse/extensions
-    about: For extension-related questions/issues
-  - name: 📘 Main Mihon issue
-    url: https://github.com/mihonapp/mihon/issues/new/choose
-    about: Issues that exist on both this fork AND Mihon should be opened in the Mihon repository instead
-  - name: 🖥️ Mihon website
-    url: https://mihon.app/
-    about: Guides, troubleshooting, and answers to common questions
+  - name: 📘 Guides and answers
+    url: https://mihon.app/docs/faq/general
+    about: Mihon's guides, which mostly apply to Grayghost too. Please don't report Grayghost problems there

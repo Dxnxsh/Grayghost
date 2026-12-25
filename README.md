@@ -20,7 +20,13 @@ Based on [TachiyomiJ2K](https://github.com/Jays2Kings/tachiyomiJ2K).
 
 ## Download
 
-There is no release yet. Until then, you can [build the app yourself](#building).
+Get the app from the [releases page](https://github.com/Dxnxsh/Grayghost/releases/latest).
+
+| File | For |
+|---|---|
+| `grayghost-arm64-v8a` | Most phones and tablets |
+| `grayghost-armeabi-v7a` | Older devices |
+| `grayghost` | Any device, if you're not sure |
 
 *Requires Android 8.0 or higher.*
 
@@ -68,14 +74,26 @@ You need JDK 21 and the Android SDK, with `ANDROID_HOME` set to the folder of th
 ```bash
 git clone https://github.com/Dxnxsh/Grayghost.git
 cd Grayghost
-./gradlew :app:assembleDevQuick
+./gradlew :app:assembleStandardRelease
 ```
 
-The app files are then in `app/build/outputs/apk/dev/quick`. If you're not sure which one you need, take `app-dev-universal-quick.apk`. This build is in English only.
+The app files are then in `app/build/outputs/apk/standard/release`. If you're not sure which one you need, take `app-standard-universal-release.apk`. Your own build is signed with another key, so it can't be installed over a released version.
 
-## Problems
+## Privacy
 
-Please don't report problems with Grayghost to TachiyomiJ2K or Mihon, because their developers didn't make these changes. For general questions about the app, the [Mihon guides](https://mihon.app/docs/faq/general) are a good place to start.
+Grayghost has no ads and collects no usage statistics. The released version asks once whether it may send crash reports to the developer through Google Firebase. Nothing is sent unless you agree, and you can change this in **Settings > Security and privacy**.
+
+## Problems and ideas
+
+Found a bug or have an idea? [Open an issue](https://github.com/Dxnxsh/Grayghost/issues/new/choose), and check first that it isn't [already there](https://github.com/Dxnxsh/Grayghost/issues).
+
+For a bug, please include:
+
+* What you did, and what happened instead of what you expected
+* The app version, your device and your Android version
+* The crash log, if the app crashed: **Settings > Advanced > Dump crash logs**
+
+Please don't report problems with Grayghost to TachiyomiJ2K or Mihon. Problems with an extension belong with the people who make that extension. For help with the app in general, see the [Mihon guides](https://mihon.app/docs/faq/general).
 
 ## Credits
 

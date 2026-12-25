@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.data.backup
 
+import eu.kanade.tachiyomi.data.preference.Preference
 import eu.kanade.tachiyomi.data.preference.PreferenceKeys
+import eu.kanade.tachiyomi.data.track.TrackManager
 import eu.kanade.tachiyomi.BuildConfig.APPLICATION_ID as ID
 
 object BackupConst {
@@ -53,4 +55,13 @@ object BackupConst {
 
     /** Not restored: a backup from another install would make both delete each other's files */
     val FOLDER_PREFERENCE_KEYS = setOf(PreferenceKeys.downloadsDirectory, PreferenceKeys.backupDirectory)
+
+    /**
+     * Whether the app setting [key] is left alone by a restore. BatCave's login is in the cookies, which
+     * aren't in a backup: with only its name restored the app would look signed in without being so.
+     */
+    fun isNotRestored(key: String): Boolean =
+        key in EXTENSION_REPO_PREFERENCE_KEYS ||
+            key in FOLDER_PREFERENCE_KEYS ||
+            (Preference.isPrivate(key) && key.endsWith("_${TrackManager.BATCAVE}"))
 }

@@ -79,6 +79,8 @@ import com.google.common.primitives.Ints.max
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.Migrations
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.crash.CrashReports
+import eu.kanade.tachiyomi.data.backup.BackupRestorer
 import eu.kanade.tachiyomi.data.download.DownloadJob
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.library.LibraryUpdateJob
@@ -802,8 +804,13 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                     }
                 }
             }
+            askForCrashReports()
         }
         getExtensionUpdates(true)
+
+        BackupRestorer.appSettingsRestored
+            .onEach { recreateFully() }
+            .launchIn(lifecycleScope)
 
         preferences
             .extensionUpdatesCount()
@@ -1220,6 +1227,20 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                 }
             }
         }
+    }
+
+    /** Asks once. Dismissing it is a no. */
+    private fun askForCrashReports() {
+        if (preferences.hasAskedCrashReports().get() || !CrashReports.isAvailable(this)) return
+        materialAlertDialog()
+            .setTitle(R.string.crash_reports_ask)
+            .setMessage(R.string.crash_reports_ask_info)
+            .setPositiveButton(R.string.crash_reports_send) { _, _ ->
+                preferences.sendCrashReports().set(true)
+                CrashReports.setEnabled(this, true)
+            }.setNegativeButton(R.string.crash_reports_dont_send, null)
+            .setOnDismissListener { preferences.hasAskedCrashReports().set(true) }
+            .show()
     }
 
     fun showNotificationPermissionPrompt(showAnyway: Boolean = false) {

@@ -37,6 +37,7 @@ import eu.kanade.tachiyomi.util.BackupUtil
 import eu.kanade.tachiyomi.util.chapter.ChapterUtil
 import eu.kanade.tachiyomi.util.system.createFileInCacheDir
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.isActive
 import kotlinx.serialization.protobuf.ProtoBuf
 import okio.source
@@ -144,6 +145,7 @@ class BackupRestorer(
                     }
                 }
             }
+            if (restoreAppPrefs) appSettingsRestored.tryEmit(Unit)
             true
         }
         // TODO: optionally trigger online library + tracker update
@@ -453,10 +455,7 @@ class BackupRestorer(
     }
 
     private fun restoreAppPreferences(preferences: List<BackupPreference>) {
-        val filtered =
-            preferences.filter {
-                it.key !in BackupConst.EXTENSION_REPO_PREFERENCE_KEYS && it.key !in BackupConst.FOLDER_PREFERENCE_KEYS
-            }
+        val filtered = preferences.filterNot { BackupConst.isNotRestored(it.key) }
         restorePreferences(filtered, preferenceStore)
 
         ExtensionUpdateJob.setupTask(context)
@@ -604,6 +603,9 @@ class BackupRestorer(
     }
 
     companion object {
+        /** Emits when a restore changed the app settings, as open screens still show the old theme. */
+        val appSettingsRestored = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
         // Keys upstream (Mihon) stores as Long that J2K stores as Int.
         private val mihonLongToJ2kIntPreferenceKeys =
             setOf(

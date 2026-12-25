@@ -7,6 +7,7 @@ import android.os.StatFs
 import androidx.core.content.ContextCompat
 import androidx.core.os.EnvironmentCompat
 import com.hippo.unifile.UniFile
+import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.util.lang.Hash
 import java.io.File
@@ -22,7 +23,11 @@ object DiskUtil {
     fun appFolderName(
         context: Context,
         storage: File = Environment.getExternalStorageDirectory(),
-    ): String = if (File(storage, OLD_APP_FOLDER).isDirectory) OLD_APP_FOLDER else context.getString(R.string.app_name)
+    ): String {
+        // Test builds must not touch the downloads of the real app
+        val isTestBuild = BuildConfig.APPLICATION_ID.endsWith(".dev")
+        return if (!isTestBuild && File(storage, OLD_APP_FOLDER).isDirectory) OLD_APP_FOLDER else context.getString(R.string.app_name)
+    }
 
     fun hashKeyForDisk(key: String): String = Hash.md5(key)
 

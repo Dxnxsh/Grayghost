@@ -123,6 +123,10 @@ class PreferencesHelper(
 
     fun hasShownNotifPermission() = flowPrefs.getBoolean("has_shown_notification_permission", false)
 
+    fun sendCrashReports() = flowPrefs.getBoolean("send_crash_reports", false)
+
+    fun hasAskedCrashReports() = flowPrefs.getBoolean("has_asked_crash_reports", false)
+
     fun hasDeniedA11FilePermission() = flowPrefs.getBoolean(Keys.deniedA11FilePermission, false)
 
     fun clear() = prefs.edit().clear().apply()
