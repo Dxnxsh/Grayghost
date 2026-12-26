@@ -15,7 +15,10 @@ data class ReadingOrders(
     val issues: Map<String, IssueRecord> = emptyMap(),
 ) {
     /** Addresses of the comics in them */
-    fun comicUrls(): Set<String> = (series.values.mapNotNull { it.comic?.url } + issues.values.mapNotNull { it.comicUrl }).toSet()
+    fun comicUrls(): Set<String> {
+        val own = orders.flatMap { order -> order.entries.mapNotNull { it.own?.comicUrl } }
+        return (series.values.mapNotNull { it.comic?.url } + issues.values.mapNotNull { it.comicUrl } + own).toSet()
+    }
 }
 
 object ReadingOrdersBackup {
@@ -39,7 +42,7 @@ object ReadingOrdersBackup {
                 backup.orders.mapNotNull { text ->
                     val order = decode(text, ReadingOrder.serializer(), onError) ?: return@mapNotNull null
                     // The id becomes the name of a file
-                    order.takeIf { OrderStore.isId(it.id) && it.entries.isNotEmpty() }.also {
+                    order.takeIf { OrderStore.isId(it.id) && (it.isOwn || it.entries.isNotEmpty()) }.also {
                         if (it == null) onError("${order.name}: invalid reading order")
                     }
                 },
@@ -108,6 +111,7 @@ object ReadingOrdersBackup {
         return IssueRecord(
             comicUrl = if (isChosen) current.comicUrl else backup.comicUrl,
             chapterUrl = if (isChosen) current.chapterUrl else backup.chapterUrl,
+            comicSource = if (isChosen) current.comicSource else backup.comicSource,
             // An issue that was chosen here isn't left out any more
             isSkipped = current.isSkipped || (backup.isSkipped && !isChosen),
             isTicked = isTicked,

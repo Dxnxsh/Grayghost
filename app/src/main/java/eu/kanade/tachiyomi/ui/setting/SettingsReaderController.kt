@@ -41,7 +41,8 @@ class SettingsReaderController : SettingsController() {
                         ReadingModeType.entries
                             .drop(1)
                             .map { value -> value.flagValue }
-                    defaultValue = 2
+                    defaultValue = ReadingModeType.LEFT_TO_RIGHT.flagValue
+                    unsetSummaryRes = R.string.reading_mode_by_type
                 }
                 intListPreference(activity) {
                     key = Keys.doubleTapAnimationSpeed

@@ -1,0 +1,42 @@
+{
+ "id": 66002,
+ "title": "",
+ "stories": [
+  {
+   "type": {
+    "name": "cover"
+   },
+   "title": ""
+  },
+  {
+   "type": {
+    "name": "credits, title page"
+   },
+   "title": ""
+  },
+  {
+   "type": {
+    "name": "comic story"
+   },
+   "title": "Choices"
+  },
+  {
+   "type": {
+    "name": "illustration"
+   },
+   "title": ""
+  },
+  {
+   "type": {
+    "name": "credits, title page"
+   },
+   "title": ""
+  },
+  {
+   "type": {
+    "name": "illustration"
+   },
+   "title": ""
+  }
+ ]
+}

@@ -20,12 +20,16 @@ import eu.kanade.tachiyomi.data.readingorder.OrderCatalogue
 import eu.kanade.tachiyomi.data.readingorder.OrderComic
 import eu.kanade.tachiyomi.data.readingorder.OrderIssue
 import eu.kanade.tachiyomi.data.readingorder.OrderLibrary
+import eu.kanade.tachiyomi.data.readingorder.OtherSourceException
+import eu.kanade.tachiyomi.data.readingorder.OwnList
 import eu.kanade.tachiyomi.data.readingorder.ReadingOrder
 import eu.kanade.tachiyomi.data.track.batcave.BatCaveApi
 import eu.kanade.tachiyomi.databinding.ReadingOrderControllerBinding
+import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.ui.base.controller.BaseController
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.source.browse.BrowseSourceController
+import eu.kanade.tachiyomi.ui.source.globalsearch.GlobalSearchController
 import eu.kanade.tachiyomi.ui.webview.WebViewActivity
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.toast
@@ -100,12 +104,20 @@ abstract class BaseOrderController(
         binding.fab.setOnClickListener { onClick() }
     }
 
-    protected fun coverOf(comic: OrderComic?): OrderCover? = comic?.cover?.let { OrderCover(comic.url, comic.title, it, library.sourceId) }
+    protected fun coverOf(comic: OrderComic?): OrderCover? =
+        comic?.cover?.let {
+            OrderCover(
+                comic.url,
+                comic.title,
+                it,
+                comic.source ?: library.sourceId,
+            )
+        }
 
     /** The app may have a newer cover than when the comic was found */
     protected fun coverOf(issue: OrderIssue): OrderCover? {
         val manga = issue.manga ?: return coverOf(issue.comic)
-        return coverOf(OrderComic(manga.url, manga.title, manga.thumbnail_url))
+        return coverOf(OrderComic(manga.url, manga.title, manga.thumbnail_url, source = manga.source))
     }
 
     protected fun openBatCave() {
@@ -114,10 +126,9 @@ abstract class BaseOrderController(
         startActivity(WebViewActivity.newIntent(context, BatCaveApi.BASE_URL, source.id, source.name))
     }
 
-    /** Where the BatCave extension can be installed */
+    /** Where a missing extension can be installed */
     protected fun openExtensions() {
         val activity = activity ?: return
-        activity.toast(R.string.order_no_extension)
         val intent =
             Intent(activity, MainActivity::class.java)
                 .setAction(MainActivity.SHORTCUT_EXTENSIONS)
@@ -148,6 +159,31 @@ abstract class BaseOrderController(
             }
     }
 
+    /** With the language where two have the same name */
+    protected fun namesOf(sources: List<CatalogueSource>): List<String> {
+        val counts = sources.groupingBy { it.name }.eachCount()
+        return sources.map { if (counts.getValue(it.name) > 1) "${it.name} (${it.lang.uppercase()})" else it.name }
+    }
+
+    /** Makes a list of the user's own, and opens its page, which has a button to add issues */
+    protected fun createList() {
+        val activity = activity ?: return
+        askForName(activity, R.string.order_create) { name ->
+            val order = OwnList.create(name)
+            library.store.add(order)
+            openNew(OrderController(order.id))
+        }
+    }
+
+    /** Opens [pages] above each other. Going back from them leads to the tab, not to where lists are added. */
+    protected fun openNew(vararg pages: BaseOrderController) {
+        // All pages share it, so it would still be open on the next one
+        activityBinding?.searchToolbar?.searchItem?.collapseActionView()
+        val transactions = pages.map { it.withFadeTransaction() }
+        val others = router.backstack.filter { it.controller !is OrderCatalogueController }
+        router.setBackstack(others + transactions, transactions.last().pushChangeHandler())
+    }
+
     protected fun ask(
         order: ReadingOrder,
         onAdded: () -> Unit,
@@ -155,19 +191,18 @@ abstract class BaseOrderController(
         val activity = activity ?: return
         val search = { name: String ->
             val source = library.findSource()
-            if (source == null) {
-                openExtensions()
-            } else {
-                router.pushController(BrowseSourceController(source, name).withFadeTransaction())
-            }
+            val controller = if (source == null) GlobalSearchController(name) else BrowseSourceController(source, name)
+            router.pushController(controller.withFadeTransaction())
         }
-        askToAdd(activity, library.store, order, search, onAdded)
+        askToAdd(activity, library.store, order, isFoundByItself = !library.isSourceMissing, search, onAdded)
     }
 
     /** Something to show for [error] */
     protected fun describe(error: Throwable): String =
         if (error is NoBatCaveException) {
             activity?.getString(R.string.order_no_extension).orEmpty()
+        } else if (error is OtherSourceException) {
+            activity?.getString(R.string.order_source_problem, error.source).orEmpty()
         } else {
             error.message ?: error.cause?.message ?: error.javaClass.simpleName
         }

@@ -14,9 +14,13 @@ data class ReadingOrder(
     val info: String,
     val entries: List<OrderEntry>,
     val added: Long = 0,
+    /** Made by the user, who can change it */
+    val isOwn: Boolean = false,
 ) {
     /** The series, when the list is only that from its first issue on, so that it says nothing the series doesn't */
     fun plainSeries(): OrderSeries? {
+        // The user has a reason for it
+        if (isOwn) return null
         val series = series().singleOrNull() ?: return null
         val numbers = entries.map { it.number.toDoubleOrNull() ?: return null }
         val isInOrder = numbers.zipWithNext().all { (number, next) -> number < next }
@@ -35,6 +39,7 @@ data class ReadingOrder(
                     volume = issues.firstNotNullOfOrNull { it.volume },
                     numbers = issues.mapTo(LinkedHashSet()) { it.number },
                     firstYear = issues.mapNotNull { it.year }.minOrNull(),
+                    isOwn = issues.first().own != null,
                 )
             }
         }
@@ -51,14 +56,24 @@ data class OrderEntry(
     /** Comic Vine's numbers for them. They tell the same comic in two lists apart from another with its name. */
     val seriesId: String? = null,
     val issueId: String? = null,
+    /** Picked by the user, so that the rest is only there to be shown */
+    val own: OwnIssue? = null,
 ) {
     val seriesKey: String
-        get() = seriesId?.let { "cv:$it" } ?: "${ComicTitles.normalise(series)}|${volume ?: ""}"
+        get() =
+            own?.let { "own:${it.source ?: ""}|${it.comicUrl}" } ?: seriesId?.let { "cv:$it" }
+                ?: "${ComicTitles.normalise(series)}|${volume ?: ""}"
 
     val issueKey: String
-        get() = issueId?.let { "cv:$it" } ?: "$seriesKey|$number"
+        get() = own?.let { "$seriesKey|${it.chapterUrl}" } ?: issueId?.let { "cv:$it" } ?: "$seriesKey|$number"
 
-    val title: String get() = "$series #$number"
+    val title: String
+        get() =
+            when {
+                number.isNotEmpty() -> "$series #$number"
+                own == null || own.name.startsWith(series, ignoreCase = true) -> own?.name ?: series
+                else -> "$series · ${own.name}"
+            }
 }
 
 /** What a list needs of a series */
@@ -68,6 +83,8 @@ data class OrderSeries(
     val volume: Int?,
     val numbers: Set<String>,
     val firstYear: Int?,
+    /** Its issues were picked by the user, so there is nothing to find */
+    val isOwn: Boolean = false,
 ) {
     /** With the year it started, to tell it from others with its name */
     val title: String get() = if (volume != null) "$name ($volume)" else name

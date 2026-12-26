@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.data.comics.ComicTitles
 import eu.kanade.tachiyomi.data.comics.TextCache
 import eu.kanade.tachiyomi.data.comics.matchSeries
 import eu.kanade.tachiyomi.data.comics.requestText
+import eu.kanade.tachiyomi.data.readingorder.IssueHint
 import eu.kanade.tachiyomi.network.GET
 import kotlinx.coroutines.delay
 import kotlinx.serialization.SerialName
@@ -54,10 +55,46 @@ class GcdApi(
         return Edition(book.publisher?.name.orEmpty(), date, book.isHardcover)
     }
 
-    private fun List<GcdIssue>.dateOf(number: String) =
-        filter {
-            ComicTitles.number(it.number.replace(legacyRegex, "")) == number
-        }.singleOrNull()?.date
+    /** Names and years of the series with the name of [title] in theirs, for issues that have a name of their own */
+    suspend fun findNames(title: String): List<IssueHint.Name> = searchNames(title).map { IssueHint.Name(it.name, it.yearBegan) }
+
+    /** The stories in issue [number] of the series called [title] that started in [year] */
+    suspend fun findStories(
+        title: String,
+        year: Int?,
+        number: String,
+    ): List<IssueHint.Story> {
+        val name = ComicTitles.series(title).name
+        val series =
+            searchNames(title)
+                .filter { !it.isBook && ComicTitles.normalise(it.name) == name && (year == null || it.yearBegan == year) }
+                .singleOrNull() ?: return emptyList()
+        val issue = getIssues(series.id, TextCache.MONTH_MS).singleOrNull { it.plainNumber == number && it.id > 0 } ?: return emptyList()
+        val url =
+            "$API/issues/${issue.id}/"
+                .toHttpUrl()
+                .newBuilder()
+                .addQueryParameter("format", "json")
+                .build()
+        val details = json.decodeFromString<GcdIssueDetails>(getText(url, TextCache.MONTH_MS))
+        return (details.stories.filter { it.type?.name == "comic story" }.map { it.title } + details.title)
+            .filter { it.isNotBlank() }
+            .map { IssueHint.Story(it) }
+    }
+
+    /** By the longest part of the name, as the name of an issue may stand between the parts */
+    private suspend fun searchNames(title: String): List<GcdSeries> {
+        val url =
+            "$API/series/"
+                .toHttpUrl()
+                .newBuilder()
+                .addQueryParameter("search", gcdQueries(title).lastOrNull() ?: return emptyList())
+                .addQueryParameter("language", "en")
+                .build()
+        return get(url, TextCache.MONTH_MS)
+    }
+
+    private fun List<GcdIssue>.dateOf(number: String) = filter { it.plainNumber == number }.singleOrNull()?.date
 
     /** The [wanted] ones among the series called like [title] */
     private suspend fun search(
@@ -188,9 +225,29 @@ private val dayRegex = Regex("""\d{4}-\d{2}-\d{2}""")
 
 @Serializable
 private class GcdIssue(
+    val id: Long = 0,
     val number: String = "",
     @SerialName("on_sale_date") private val onSale: String? = null,
 ) {
+    val plainNumber get() = ComicTitles.number(number.replace(legacyRegex, ""))
+
     /** Only when it is known to the day: GCD writes "2018-11-00" when it isn't */
     val date get() = onSale?.takeIf { dayRegex.matches(it) && !it.endsWith("-00") }
+}
+
+@Serializable
+private class GcdIssueDetails(
+    val title: String = "",
+    val stories: List<Story> = emptyList(),
+) {
+    @Serializable
+    class Story(
+        val title: String = "",
+        val type: Type? = null,
+    )
+
+    @Serializable
+    class Type(
+        val name: String,
+    )
 }

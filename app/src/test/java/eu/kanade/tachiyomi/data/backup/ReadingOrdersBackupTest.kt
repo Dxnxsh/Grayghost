@@ -128,6 +128,10 @@ class ReadingOrdersBackupTest {
         assertEquals(IssueRecord(isTicked = true, isSkipped = true), merged(skipped, ticked))
         assertEquals(own.copy(isTicked = true), merged(own, IssueRecord("/other.html", "/reader/2", isSkipped = true, isTicked = true)))
         assertEquals(own, merged(IssueRecord(), own))
+        // The comic and where it is belong together
+        val other = IssueRecord("/other.html", comicSource = 9)
+        assertEquals(other, merged(IssueRecord(), other))
+        assertEquals(own, merged(own, other))
     }
 
     @Test

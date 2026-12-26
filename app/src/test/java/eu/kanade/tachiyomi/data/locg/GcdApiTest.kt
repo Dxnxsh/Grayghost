@@ -2,6 +2,9 @@ package eu.kanade.tachiyomi.data.locg
 
 import eu.kanade.tachiyomi.data.comics.HttpStatusException
 import eu.kanade.tachiyomi.data.comics.TextCache
+import eu.kanade.tachiyomi.data.readingorder.IssueHint
+import eu.kanade.tachiyomi.data.readingorder.IssueSuggestion
+import eu.kanade.tachiyomi.data.readingorder.OrderEntry
 import kotlinx.coroutines.runBlocking
 import okhttp3.HttpUrl
 import okhttp3.MediaType.Companion.toMediaType
@@ -31,6 +34,7 @@ class GcdApiTest {
             "Year One" to "yearone",
             "X-Men / Fantastic Four" to "xmenff",
             "Deadpool" to "deadpool",
+            "Legends of the Dark Knight Halloween Special" to "halloween",
         )
 
     private fun api(): GcdApi {
@@ -39,7 +43,9 @@ class GcdApiTest {
                 .Builder()
                 .addInterceptor { chain ->
                     val url = chain.request().url.also { requests += it }
-                    val name = url.queryParameter("series")?.let { "issues-$it" } ?: searches[url.queryParameter("search")]
+                    val name =
+                        url.queryParameter("series")?.let { "issues-$it" } ?: searches[url.queryParameter("search")]
+                            ?: Regex("""/issues/(\d+)/""").find(url.encodedPath)?.let { "issue-${it.groupValues[1]}" }
                     val body =
                         name?.let { javaClass.getResource("/gcd/$it.json") }?.readText() ?: """{"next":null,"results":[]}"""
                     Response
@@ -86,6 +92,29 @@ class GcdApiTest {
             val edition = api().findEdition("Avengers: Time Runs Out (2015)", "3")
             assertEquals("2016-01-13", edition?.releaseDate)
             assertEquals(false, edition?.isHardcover)
+        }
+
+    @Test
+    fun `the Halloween specials are told apart by their names and stories`() =
+        runBlocking {
+            val api = api()
+            val title = "Batman: Legends of the Dark Knight Halloween Special"
+            val names = listOf("Madness", "Ghosts", "Choices").map { "$title $it" }
+            val hints = api.findNames(title)
+
+            fun byName(
+                number: Int,
+                year: Int,
+            ) = IssueSuggestion.byName(OrderEntry(title, "$number", 1993, year), names, emptySet(), hints)?.index
+            assertEquals(0, byName(2, 1994))
+            assertEquals(1, byName(3, 1995))
+            assertNull(byName(1, 1993))
+            assertEquals(1, requests.size)
+
+            val stories = api.findStories(title, 1993, "1")
+            assertEquals(listOf(IssueHint.Story("Choices")), stories)
+            assertEquals(2, IssueSuggestion.byStory(names, emptySet(), stories)?.index)
+            assertEquals(3, requests.size)
         }
 
     @Test

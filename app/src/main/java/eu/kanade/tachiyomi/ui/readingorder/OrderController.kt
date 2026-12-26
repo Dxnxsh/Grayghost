@@ -6,7 +6,11 @@ import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Bundle
+import android.text.format.DateFormat
 import android.view.Gravity
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.widget.PopupMenu
@@ -33,7 +37,9 @@ import eu.kanade.tachiyomi.data.readingorder.OrderFailure
 import eu.kanade.tachiyomi.data.readingorder.OrderIssue
 import eu.kanade.tachiyomi.data.readingorder.OrderLookupJob
 import eu.kanade.tachiyomi.data.readingorder.OrderProblem
+import eu.kanade.tachiyomi.data.readingorder.OrderSearch
 import eu.kanade.tachiyomi.data.readingorder.OrderStore
+import eu.kanade.tachiyomi.data.readingorder.OwnList
 import eu.kanade.tachiyomi.data.track.TrackManager
 import eu.kanade.tachiyomi.source.SourceManager
 import eu.kanade.tachiyomi.ui.base.SeeThroughToolbarInterface
@@ -44,6 +50,7 @@ import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getResourceColor
 import eu.kanade.tachiyomi.util.system.isLandscape
+import eu.kanade.tachiyomi.util.system.isOnline
 import eu.kanade.tachiyomi.util.system.isTablet
 import eu.kanade.tachiyomi.util.system.launchIO
 import eu.kanade.tachiyomi.util.system.materialAlertDialog
@@ -56,6 +63,7 @@ import eu.kanade.tachiyomi.util.view.gradientBackgroundColor
 import eu.kanade.tachiyomi.util.view.isControllerVisible
 import eu.kanade.tachiyomi.util.view.scrollViewWith
 import eu.kanade.tachiyomi.util.view.setTextColorAlpha
+import eu.kanade.tachiyomi.util.view.snack
 import eu.kanade.tachiyomi.util.view.toolbarHeight
 import eu.kanade.tachiyomi.util.view.withFadeTransaction
 import kotlinx.coroutines.CancellationException
@@ -66,6 +74,7 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
+import java.util.Date
 import kotlin.math.max
 
 /** One reading order: its issues in order, how far the user is, and what still has to be found */
@@ -90,6 +99,14 @@ class OrderController(
     private var about: OrderAbout? = null
     private var isSummaryLong = false
 
+    /** All of the list is being looked up */
+    private var isFindingRest = false
+
+    /** The user asked for what is missing, until that was looked for */
+    private var isSearchAsked = false
+    private var search: OrderSearch? = null
+    private var libraryChoice: ChooseForLibrary? = null
+
     /** BatCave was opened to get past its check, so the search can go on afterwards */
     private var isCheckOpened = false
 
@@ -107,6 +124,17 @@ class OrderController(
             startLookup(context)
             launch { loadAbout(context) }
             launch { findFirst(context) }
+            launch {
+                OrderLookupJob.search.collect {
+                    // It may go on with another list
+                    if (search?.orderId == orderId && it?.orderId != orderId) {
+                        // Otherwise it has to wait, which the button tells
+                        isSearchAsked = isSearchAsked && it == null && OrderLookupJob.waitingUntil(context) != null
+                    }
+                    search = it
+                    load()
+                }
+            }
             // Also when the extension is installed or removed meanwhile
             val sources = Injekt.get<SourceManager>().catalogueSources
             combine(OrderStore.changes, OrderLookupJob.getProblem(context), sources) { _, problem, _ -> problem }
@@ -137,7 +165,7 @@ class OrderController(
         context: Context,
         isAsked: Boolean = false,
     ) {
-        if (details?.toLookUp()?.isNotEmpty() == true) OrderLookupJob.start(context, orderId, isAsked)
+        if (details?.toLookUp()?.isNotEmpty() == true || isFindingRest) OrderLookupJob.start(context, orderId, isAsked)
     }
 
     /**
@@ -157,15 +185,15 @@ class OrderController(
             throw e
         } catch (e: Exception) {
             Timber.w(e)
-            val failure = OrderFailure.of(context, e, library.pace)
             // The page tells what is wrong. Otherwise it goes on in the background.
-            if (failure.until == null) OrderLookupJob.setProblem(context, failure.problem)
+            OrderFailure.of(context, e, library.pace).save(context)
         }
     }
 
     private suspend fun loadAbout(context: Context) {
         val order = details?.order ?: return
-        if (about != null) return
+        // A list of the user's own is about anything
+        if (about != null || (order.isOwn && order.info.isEmpty())) return
         try {
             about = OrderAboutFinder(context).find(order) ?: return
             show()
@@ -184,8 +212,56 @@ class OrderController(
             return
         }
         details = library.load(order)
+        isFindingRest = binding.root.context.let { OrderLookupJob.isWhole(it, orderId) }
         show()
+        showLibraryChoice()
         setTitle()
+        if (isControllerVisible) updateMenu(activityBinding?.toolbar?.menu)
+    }
+
+    override fun onCreateOptionsMenu(
+        menu: Menu,
+        inflater: MenuInflater,
+    ) {
+        inflater.inflate(R.menu.reading_order, menu)
+        updateMenu(menu)
+    }
+
+    private fun updateMenu(menu: Menu?) {
+        val order = details?.order ?: return
+        listOf(R.id.action_add_issues, R.id.action_edit_order, R.id.action_rename).forEach {
+            menu?.findItem(it)?.isVisible = order.isOwn
+        }
+        menu?.findItem(R.id.action_copy)?.isVisible = !order.isOwn
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        when (item.itemId) {
+            R.id.action_add_issues -> addIssues()
+            R.id.action_edit_order -> router.pushController(OrderEditController(orderId).withFadeTransaction())
+            R.id.action_rename -> rename()
+            R.id.action_copy -> copy()
+            else -> return super.onOptionsItemSelected(item)
+        }
+        return true
+    }
+
+    private fun addIssues() = router.pushController(OrderAddController(orderId).withFadeTransaction())
+
+    private fun rename() {
+        val order = details?.order ?: return
+        askForName(activity ?: return, R.string.order_rename, order.name) { name -> library.store.edit(orderId) { it.copy(name = name) } }
+    }
+
+    /** The original stays as it is, so that it can be added again and isn't changed twice */
+    private fun copy() {
+        val order = details?.order ?: return
+        val activity = activity ?: return
+        askForName(activity, R.string.order_edit_copy, activity.getString(R.string.order_copy_name, order.name)) { name ->
+            val copy = OwnList.copyOf(order, name)
+            library.store.add(copy)
+            openNew(OrderController(copy.id), OrderEditController(copy.id))
+        }
     }
 
     private fun show() {
@@ -209,24 +285,38 @@ class OrderController(
     /** The page has its own button, which this one stands in for further down */
     private fun updateFab() {
         val first = (binding.recycler.layoutManager as? LinearLayoutManager)?.findFirstVisibleItemPosition() ?: 0
-        val isShown = !isWide && first > 0 && (opening != null || details?.next != null)
+        val isShown = !isWide && first > 0 && (opening != null || details?.next != null || details?.firstToChoose != null)
         if (binding.fab.isVisible == isShown) return
         // The list says so while it is being laid out, when nothing else can be
         binding.fab.post { if (isBindingInitialized) binding.fab.isVisible = isShown }
     }
 
     private fun startNext() {
-        if (opening == null) details?.next?.let { open(it, isNext = true) }
+        if (opening != null) return
+        if (details?.issues?.isEmpty() == true) return addIssues()
+        val next = details?.next
+        if (next != null) open(next, isNext = true) else details?.firstToChoose?.let(::choose)
     }
 
     private fun startText(
         context: Context,
         details: OrderDetails,
     ): String {
+        if (details.issues.isEmpty()) return context.getString(R.string.order_add_issues)
         val issue = opening?.let(details.issues::getOrNull) ?: details.next
         val text =
             when {
-                issue == null -> return context.getString(R.string.order_finished)
+                issue == null -> {
+                    details.firstToChoose?.let { return context.getString(R.string.order_start_choose, it.entry.title) }
+                    val left = details.firstUnread
+                    return context.getString(
+                        when {
+                            left == null -> R.string.order_finished
+                            left.isExtensionMissing -> R.string.order_state_extension_missing
+                            else -> R.string.order_none_to_open
+                        },
+                    )
+                }
                 opening != null -> R.string.order_getting
                 details.read > 0 -> R.string.order_continue
                 else -> R.string.order_start
@@ -240,10 +330,10 @@ class OrderController(
     ): OrderRow.Page {
         val issues = details.issues
         val problem =
-            if (library.isSourceMissing) {
+            if (isExtensionMissing(details)) {
                 OrderProblem.NO_EXTENSION
             } else {
-                problem?.takeIf { details.isWaiting && it != OrderProblem.NO_EXTENSION }
+                problem?.takeIf { (details.isWaiting || isFindingRest) && it != OrderProblem.NO_EXTENSION }
             }
         val ready = issues.count { it.state == IssueState.READY }
         var action: String? = null
@@ -257,19 +347,32 @@ class OrderController(
                             else -> R.string.retry
                         }
                     action = context.getString(text)
-                    context.getString(problem.text)
+                    val isOther = problem == OrderProblem.NO_EXTENSION && issues.any { it.isSourceMissing && it.source != null }
+                    context.getString(if (isOther) R.string.order_extension_missing else problem.text)
                 }
                 details.toChoose > 0 -> {
-                    action = context.getString(R.string.order_choose)
+                    // Otherwise the large button is for that already
+                    if (details.next != null) action = context.getString(R.string.order_choose)
                     context.resources.getQuantityString(R.plurals.order_to_choose, details.toChoose, details.toChoose)
                 }
-                issues.any { it.state == IssueState.WAITING } -> context.getString(R.string.order_found_later, ready, issues.size)
+                isFindingRest -> null
+                issues.any { it.state == IssueState.WAITING } -> {
+                    val until = OrderLookupJob.waitingUntil(context)?.takeIf { details.isWaiting }
+                    if (until == null) {
+                        context.getString(R.string.order_found_later, ready, issues.size)
+                    } else {
+                        val time = DateFormat.getTimeFormat(context).format(Date(until))
+                        context.getString(R.string.order_found_from, ready, issues.size, time)
+                    }
+                }
                 ready < issues.size -> context.getString(R.string.order_found, ready, issues.size)
                 else -> null
             }
         val plain = details.order.plainSeries()
         val contents =
-            if (plain != null) {
+            if (issues.isEmpty()) {
+                context.getString(R.string.order_empty)
+            } else if (plain != null) {
                 context.getString(R.string.order_not_needed_page, plain.title, issues.size)
             } else {
                 context.getString(R.string.order_contents, issues.size, details.order.series().size)
@@ -281,8 +384,8 @@ class OrderController(
         return OrderRow.Page(
             id = ID_PAGE,
             title = details.order.name,
-            author = info.last(),
-            info = info.dropLast(1).joinToString(INFO_SEPARATOR),
+            author = if (details.order.isOwn) context.getString(R.string.order_own) else info.last(),
+            info = if (details.order.isOwn) details.order.info else info.dropLast(1).joinToString(INFO_SEPARATOR),
             progress = context.getString(R.string.order_progress, details.read, issues.size),
             bar = OrderBar(details.read, issues.size),
             cover = details.next?.let(::coverOf) ?: issues.firstNotNullOfOrNull(::coverOf),
@@ -291,16 +394,62 @@ class OrderController(
             about = listOfNotNull(contents, status).joinToString(" "),
             action = action,
             library = libraryState(details),
-            canFindMissing =
-                problem != OrderProblem.NO_EXTENSION &&
-                    issues.any { it.state == IssueState.NO_COMIC || it.state == IssueState.NO_ISSUE },
+            canFindMissing = issues.any(::isMissing) && !isFindingRest && !isSearchAsked,
+            canFindRest = canFindRest(details),
+            search = searchState(context, details),
             start = startText(context, details),
-            canStart = details.next != null,
+            canStart = details.next != null || details.firstToChoose != null || issues.isEmpty(),
             count = context.resources.getQuantityString(R.plurals.order_issues, shown, shown),
             filter = if (isReadHidden) context.getString(R.string.unread) else "",
             isBeside = isWide,
         )
     }
+
+    /** Also what is found by itself, while that has to wait: it may go on earlier when the user asks for it */
+    private fun canFindRest(details: OrderDetails): Boolean {
+        if (isFindingRest) return false
+        val isWaiting = details.waitingSeries.isNotEmpty() && OrderLookupJob.waitingUntil(binding.root.context) != null
+        return details.rest.isNotEmpty() || isWaiting
+    }
+
+    /** So that it doesn't look stuck, also while it has to wait */
+    private fun searchState(
+        context: Context,
+        details: OrderDetails,
+    ): SearchState? {
+        if ((!isFindingRest && !isSearchAsked) || problem != null) return null
+        val left = details.waitingSeries.size
+        val count = if (isFindingRest && left > 0) context.resources.getQuantityString(R.plurals.order_series_left, left, left) else null
+        val current = search?.takeIf { it.orderId == orderId }
+        val until = OrderLookupJob.waitingUntil(context)
+        val time = until?.let { DateFormat.getTimeFormat(context).format(Date(it)) }
+        val isMoving = current != null || (until == null && context.isOnline())
+        val text =
+            when {
+                current != null -> context.getString(R.string.order_looking_for, current.series)
+                time != null -> context.getString(R.string.order_goes_on_at, time)
+                isMoving -> context.getString(R.string.order_search_starts)
+                else -> context.getString(R.string.order_search_offline)
+            }
+        val short =
+            when {
+                isMoving && count != null -> context.getString(R.string.order_finding_left, left)
+                isMoving -> context.getString(R.string.order_finding)
+                time != null -> context.getString(R.string.order_goes_on_short, time)
+                else -> context.getString(R.string.order_offline_short)
+            }
+        return SearchState(listOfNotNull(text, count).joinToString(" "), short, isMoving)
+    }
+
+    /** Something the user still wants to read can't be opened */
+    private fun isExtensionMissing(details: OrderDetails) =
+        details.issues.any { (it.state == IssueState.READY || it.entry.own != null) && !it.isRead && !it.isSkipped && !canOpen(it) }
+
+    private fun canOpen(issue: OrderIssue) = !issue.isSourceMissing || isDownloaded(issue)
+
+    /** It wasn't at its source, where it may be by now */
+    private fun isMissing(issue: OrderIssue) =
+        !issue.isSourceMissing && issue.entry.own == null && (issue.state == IssueState.NO_COMIC || issue.state == IssueState.NO_ISSUE)
 
     private fun row(
         context: Context,
@@ -314,9 +463,11 @@ class OrderController(
                     when (issue.state) {
                         IssueState.READY -> null
                         IssueState.WAITING -> null
-                        IssueState.CHOICE -> R.string.order_state_choice
+                        IssueState.CHOICE ->
+                            if (issue.entry.own == null) R.string.order_state_choice else R.string.order_state_extension_missing
                         IssueState.NO_COMIC -> R.string.order_state_no_comic
-                        IssueState.NO_ISSUE -> R.string.order_state_no_issue
+                        IssueState.NO_ISSUE ->
+                            if (issue.source == null) R.string.order_state_no_issue else R.string.order_state_not_in_comic
                     }
             }
         val page = issue.chapter?.takeIf { !issue.isRead && it.last_page_read > 0 }?.last_page_read
@@ -365,10 +516,10 @@ class OrderController(
         isNext: Boolean = false,
     ) {
         openJob?.cancel()
-        if (library.isSourceMissing && !isDownloaded(issue)) {
+        if (!canOpen(issue)) {
             // The page has a button to the extensions
-            activity?.toast(R.string.order_no_extension)
-            return
+            if (issue.state == IssueState.READY || issue.entry.own != null) activity?.toast(R.string.order_extension_missing)
+            return choose(issue)
         }
         if (issue.state == IssueState.READY) {
             opening = null
@@ -376,7 +527,7 @@ class OrderController(
             return read(issue)
         }
         val context = activity?.applicationContext ?: return
-        if (OrderLookupJob.isCheckNeeded(context)) {
+        if (issue.source == null && OrderLookupJob.isCheckNeeded(context)) {
             // Asking before that would only fail again
             activity?.toast(R.string.order_check_needed)
             isCheckOpened = true
@@ -408,7 +559,7 @@ class OrderController(
                 } catch (e: Exception) {
                     Timber.w(e)
                     val failure = OrderFailure.of(context, e, library.pace)
-                    if (failure.until == null) OrderLookupJob.setProblem(context, failure.problem)
+                    failure.save(context)
                     activity?.toast(failure.getText(context))
                     opening = null
                 }
@@ -423,13 +574,15 @@ class OrderController(
     }
 
     private fun choose(issue: OrderIssue) {
+        // It is what the user picked, and can only be opened or removed
+        if (issue.entry.own != null) return onItemMenu(issue.position.toString())
         router.pushController(OrderPickController(orderId, issue.position).withFadeTransaction())
     }
 
     override fun onItemClick(id: String) {
         val issue = find(id) ?: return
         when {
-            issue.state == IssueState.READY || issue.state == IssueState.WAITING -> open(issue)
+            issue.state == IssueState.READY || issue.state == IssueState.WAITING || !canOpen(issue) -> open(issue)
             else -> choose(issue)
         }
     }
@@ -444,7 +597,15 @@ class OrderController(
             PageAction.COVER -> details?.let(::comicOf)?.let(::openComic)
             PageAction.ADDED -> askToRemove()
             PageAction.LIBRARY -> addToLibrary()
-            PageAction.MISSING -> lookUpMissing(context)
+            PageAction.MISSING -> {
+                val details = details ?: return
+                val state = searchState(context, details)
+                when {
+                    state != null -> this.view?.snack(state.text)
+                    canFindRest(details) -> findRest(context)
+                    else -> lookUpMissing(context)
+                }
+            }
             PageAction.SUMMARY -> {
                 isSummaryLong = !isSummaryLong
                 show()
@@ -457,10 +618,10 @@ class OrderController(
 
     private fun solveProblem(context: Context) {
         val details = details ?: return
-        if (library.isSourceMissing) {
+        if (isExtensionMissing(details)) {
             openExtensions()
-        } else if (!details.isWaiting) {
-            val issue = details.issues.firstOrNull { it.isToChoose }
+        } else if (!details.isWaiting && !isFindingRest) {
+            val issue = details.firstToChoose
             if (issue != null) choose(issue) else comicOf(details)?.let(::openComic)
         } else if (problem == OrderProblem.CHECK) {
             isCheckOpened = true
@@ -521,6 +682,7 @@ class OrderController(
     }
 
     override fun onDestroyView(view: View) {
+        libraryChoice?.close()
         binding.sideRecycler.adapter = null
         sideAdapter = null
         divider = null
@@ -651,9 +813,13 @@ class OrderController(
                 (R.string.order_mark_before to { askToMark(before) }).takeIf { before.isNotEmpty() },
                 (R.string.order_skip to { skip(key, true) }).takeIf { !issue.isRead && !issue.record.isSkipped },
                 (R.string.order_unskip to { skip(key, false) }).takeIf { issue.record.isSkipped },
-                R.string.order_choose_other to { choose(issue) },
+                (R.string.order_choose_other to { choose(issue) }).takeIf { issue.entry.own == null },
                 issue.manga?.let { manga ->
                     R.string.order_open_comic to { openComic(manga) }
+                },
+                (R.string.order_remove_issue to { library.store.edit(orderId) { OwnList.remove(it, key) } }).takeIf {
+                    details?.order?.isOwn ==
+                        true
                 },
             )
         activity
@@ -679,7 +845,7 @@ class OrderController(
 
     private fun askToMark(issues: List<OrderIssue>) {
         val activity = activity ?: return
-        val isSent = Injekt.get<TrackManager>().batCave.isLogged
+        val isSent = Injekt.get<TrackManager>().batCave.isLogged && issues.any { it.source == null }
         val info = if (isSent) R.string.order_mark_before_info_account else R.string.order_mark_before_info
         activity
             .materialAlertDialog()
@@ -690,10 +856,15 @@ class OrderController(
             .show()
     }
 
+    private fun comicsOf(details: OrderDetails) =
+        details.issues
+            .filter { !it.isSourceMissing }
+            .mapNotNull { it.manga }
+            .distinctBy { it.id }
+
     /** Null when none of its comics can be added */
     private fun libraryState(details: OrderDetails): LibraryState? {
-        if (library.isSourceMissing) return null
-        val comics = details.issues.mapNotNull { it.manga }.distinctBy { it.id }
+        val comics = comicsOf(details)
         return when {
             comics.any { !it.favorite } -> LibraryState.CAN_ADD
             comics.isNotEmpty() && details.order.plainSeries() != null -> LibraryState.ADDED
@@ -703,27 +874,45 @@ class OrderController(
 
     private fun addToLibrary() {
         val details = details ?: return
-        val comics = details.issues.mapNotNull { it.manga }.distinctBy { it.id }
+        val comics = comicsOf(details)
         val missing = comics.filter { !it.favorite }
         val isPlain = details.order.plainSeries() != null
         when {
             missing.isEmpty() -> comics.firstOrNull()?.let(::openComic)
             isPlain -> addToLibrary(missing.take(1), isPlain = true)
-            else -> chooseForLibrary(missing)
+            else -> chooseForLibrary()
         }
     }
 
-    /** A list can have dozens of series, and the user seldom wants to follow them all */
-    private fun chooseForLibrary(comics: List<Manga>) {
+    private fun chooseForLibrary() {
         val activity = activity ?: return
-        val chosen = BooleanArray(comics.size)
-        activity
-            .materialAlertDialog()
-            .setTitle(R.string.order_library_choose)
-            .setMultiChoiceItems(comics.map { it.title }.toTypedArray(), chosen) { _, index, isChecked -> chosen[index] = isChecked }
-            .setPositiveButton(R.string.add) { _, _ -> addToLibrary(comics.filterIndexed { index, _ -> chosen[index] }) }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+        val context = activity.applicationContext
+        libraryChoice?.close()
+        libraryChoice =
+            ChooseForLibrary(
+                activity,
+                onFindRest = { findRest(context) },
+                onChosen = { addToLibrary(it) },
+                onClosed = { libraryChoice = null },
+            )
+        showLibraryChoice()
+    }
+
+    /** What was found since it was opened comes in as well */
+    private fun showLibraryChoice() {
+        val choice = libraryChoice ?: return
+        val details = details ?: return
+        val context = binding.root.context
+        val left = details.waitingSeries.size
+        val state = searchState(context, details)
+        val text =
+            when {
+                state != null -> state.text
+                left == 0 -> null
+                isFindingRest && problem != null -> problem?.let { context.getString(it.text) }
+                else -> context.resources.getQuantityString(R.plurals.order_library_waiting, left, left)
+            }
+        choice.show(comicsOf(details).filter { !it.favorite }, text, state?.isMoving == true, canFindRest(details))
     }
 
     private fun addToLibrary(
@@ -767,16 +956,25 @@ class OrderController(
             ?.show()
     }
 
+    /** Also what isn't read soon, at the pace of the background */
+    private fun findRest(context: Context) {
+        OrderLookupJob.setWhole(context, orderId, true)
+        lookUpMissing(context)
+    }
+
     /** Without waiting for the days it normally takes until a comic is looked for again */
     private fun lookUpMissing(context: Context) {
         val missing =
             details
                 ?.issues
                 .orEmpty()
-                .filter { it.state == IssueState.NO_COMIC || it.state == IssueState.NO_ISSUE }
+                .filter(::isMissing)
                 .map { it.entry.seriesKey }
-        library.store.setOutdated(missing)
+        if (missing.isNotEmpty()) library.store.setOutdated(missing)
+        isSearchAsked = true
         OrderLookupJob.start(context, orderId, isAsked = true)
+        show()
+        showLibraryChoice()
     }
 
     companion object {

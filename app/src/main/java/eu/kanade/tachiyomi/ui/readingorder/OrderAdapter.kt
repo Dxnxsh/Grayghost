@@ -10,6 +10,7 @@ import android.widget.ImageView
 import androidx.annotation.DrawableRes
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePaddingRelative
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -83,6 +84,10 @@ sealed interface OrderRow {
         /** Null when there is nothing for the library */
         val library: LibraryState?,
         val canFindMissing: Boolean,
+        /** Some of it is only looked up when the user gets closer */
+        val canFindRest: Boolean,
+        /** What goes on after the user asked to find more. The button for that tells it, as nobody has to wait for it. */
+        val search: SearchState?,
         val start: String,
         val canStart: Boolean,
         val count: String,
@@ -160,11 +165,21 @@ sealed interface OrderRow {
         @param:DrawableRes val mark: Int = 0,
         val isDimmed: Boolean = false,
         val hasMenu: Boolean = false,
+        /** Holding it does something, without a button for that */
+        val canHold: Boolean = false,
     ) : OrderRow
 }
 
 /** What can be tapped at the top of a reading order */
 enum class LibraryState { CAN_ADD, ADDED }
+
+/** @param isMoving whether something is being looked up, and not waited for */
+data class SearchState(
+    val text: String,
+    /** For a button */
+    val short: String,
+    val isMoving: Boolean,
+)
 
 enum class PageAction { COVER, START, ADDED, LIBRARY, MISSING, SUMMARY, SOURCE, PROBLEM, FILTER }
 
@@ -396,6 +411,7 @@ class OrderAdapter(
             binding.mark.isVisible = row.mark != 0
             if (row.mark != 0) binding.mark.setImageResource(row.mark)
             binding.more.isVisible = row.hasMenu
+            itemView.updatePaddingRelative(end = if (row.hasMenu) 4.dpToPx else 16.dpToPx)
             binding.more.setOnClickListener { listener.onItemMenu(row.id) }
             val alpha = if (row.isDimmed) DIMMED else 1f
             binding.title.alpha = alpha
@@ -406,8 +422,9 @@ class OrderAdapter(
             binding.mark.imageTintList = ColorStateList.valueOf(accent ?: itemView.context.getResourceColor(R.attr.colorPrimary))
             itemView.setOnClickListener { listener.onItemClick(row.id) }
             itemView.setOnLongClickListener {
-                if (row.hasMenu) listener.onItemMenu(row.id)
-                row.hasMenu
+                val canHold = row.hasMenu || row.canHold
+                if (canHold) listener.onItemMenu(row.id)
+                canHold
             }
         }
     }

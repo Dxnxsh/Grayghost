@@ -18,27 +18,27 @@ class OrderMembership(
 ) {
     private val library = OrderLibrary(context)
 
-    /** Nothing for other sources, which could use the same addresses, or without the BatCave extension */
+    /** Nothing when its extension is missing */
     suspend fun find(manga: Manga): List<OrderProgress> =
         withIOContext {
-            if (library.findSource()?.id != manga.source) return@withIOContext emptyList()
+            val source = manga.source.takeIf { it != library.sourceId }
+            if (library.getSource(source) == null) return@withIOContext emptyList()
             val orders = library.store.getAll().ifEmpty { return@withIOContext emptyList() }
-            val holding = holding(orders, manga.url, library.store.series, library.store.issues)
+            val holding = holding(orders, ComicPlace(source, manga.url), library.store.series, library.store.issues)
             if (holding.isEmpty()) return@withIOContext emptyList()
             library.load(holding).map { OrderProgress(it.order.id, it.order.name, it.read, it.issues.size) }
         }
 
     companion object {
-        /** The ones among [orders] with an issue that is read from the comic at [url] */
+        /** The ones among [orders] with an issue that is read from the comic at [place] */
         fun holding(
             orders: List<ReadingOrder>,
-            url: String,
+            place: ComicPlace,
             series: Map<String, SeriesRecord>,
             issues: Map<String, IssueRecord>,
         ): List<ReadingOrder> =
             orders.filter { order ->
-                // What was chosen for a single issue goes before the comic of its series
-                order.entries.any { (issues[it.issueKey]?.comicUrl ?: series[it.seriesKey]?.comic?.url) == url }
+                order.entries.any { ComicPlace.of(it, issues, series) == place }
             }
     }
 }

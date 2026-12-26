@@ -58,6 +58,8 @@ class OrderCatalogueController(
 
     override fun onViewCreated(view: View) {
         super.onViewCreated(view)
+        // Also when the lists of others can't be loaded
+        if (source == null) showFab(view.context.getString(R.string.order_create), R.drawable.ic_edit_24dp) { createList() }
         load()
     }
 
@@ -201,14 +203,7 @@ class OrderCatalogueController(
         add(item) { open(orderId) }
     }
 
-    /** Going back from it leads to the tab, not to this screen or the one of all sources */
-    private fun open(id: String) {
-        // All pages share it, so it would still be open on the tab
-        activityBinding?.searchToolbar?.searchItem?.collapseActionView()
-        val transaction = OrderController(id).withFadeTransaction()
-        val others = router.backstack.filter { it.controller !is OrderCatalogueController }
-        router.setBackstack(others + transaction, transaction.pushChangeHandler())
-    }
+    private fun open(id: String) = openNew(OrderController(id))
 
     override fun onCreateOptionsMenu(
         menu: Menu,

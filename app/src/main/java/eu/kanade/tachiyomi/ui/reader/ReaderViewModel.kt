@@ -191,29 +191,29 @@ class ReaderViewModel(
             scope.launch(Dispatchers.IO) {
                 val library = OrderLibrary(context)
                 try {
-                    if (OrderLookupJob.isCheckNeeded(context)) {
-                        failedAt = System.currentTimeMillis()
-                        listed.problem = context.getString(OrderProblem.CHECK.text)
-                    } else {
-                        listed.problem = null
-                        for (attempt in 1..MAX_LOOK_UPS) {
-                            val order = library.store.get(orderId) ?: break
-                            val issues = library.load(order).issues
-                            val position = issues.indexOfFirst { it.chapter?.id == current.chapter.id }
-                            val next =
-                                issues.drop(position + 1).firstOrNull {
-                                    !it.isSkipped && (it.state == IssueState.READY || it.state == IssueState.WAITING)
-                                }
-                            if (next?.state != IssueState.WAITING) break
-                            library.lookUp(order.series().first { it.key == next.entry.seriesKey })
+                    listed.problem = null
+                    for (attempt in 1..MAX_LOOK_UPS) {
+                        val order = library.store.get(orderId) ?: break
+                        val issues = library.load(order).issues
+                        val position = issues.indexOfFirst { it.chapter?.id == current.chapter.id }
+                        val next =
+                            issues.drop(position + 1).firstOrNull {
+                                !it.isSkipped && (it.state == IssueState.READY || it.state == IssueState.WAITING)
+                            }
+                        if (next?.state != IssueState.WAITING) break
+                        if (next.source == null && OrderLookupJob.isCheckNeeded(context)) {
+                            failedAt = System.currentTimeMillis()
+                            listed.problem = context.getString(OrderProblem.CHECK.text)
+                            break
                         }
+                        library.lookUp(order.series().first { it.key == next.entry.seriesKey })
                     }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     Timber.w(e)
                     val failure = OrderFailure.of(context, e, library.pace)
-                    if (failure.until == null) OrderLookupJob.setProblem(context, failure.problem)
+                    failure.save(context)
                     failedAt = System.currentTimeMillis()
                     listed.problem = failure.getText(context)
                 }
@@ -941,7 +941,7 @@ class ReaderViewModel(
      * Returns the viewer position used by this manga or the default one.
      */
     fun getMangaReadingMode(): Int {
-        val default = preferences.defaultReadingMode()
+        val default = preferences.defaultReadingMode(manga)
         val manga = manga ?: return default
         val readerType = manga.defaultReaderType()
         if (manga.viewer_flags == -1) {

@@ -9,6 +9,7 @@ import android.graphics.drawable.BitmapDrawable
 import android.os.Build
 import android.view.View
 import android.widget.TextView
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.drawable.toDrawable
@@ -17,6 +18,8 @@ import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.RecyclerView
 import coil.dispose
 import coil.load
+import com.google.android.material.progressindicator.CircularProgressIndicatorSpec
+import com.google.android.material.progressindicator.IndeterminateDrawable
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.databinding.ReadingOrderPageHeaderBinding
 import eu.kanade.tachiyomi.util.system.getResourceColor
@@ -30,6 +33,12 @@ class OrderPageHolder(
     val backdrop: View get() = binding.backdrop
     private val context = binding.root.context
     private var shownCover: OrderCover? = null
+    private val searchIcon = binding.missingButton.icon
+    private val waitIcon by lazy { AppCompatResources.getDrawable(context, R.drawable.ic_progress_clock_24dp) }
+    private val spinner by lazy {
+        val style = com.google.android.material.R.style.Widget_Material3_CircularProgressIndicator_ExtraSmall
+        IndeterminateDrawable.createCircularDrawable(context, CircularProgressIndicatorSpec(context, null, 0, style))
+    }
 
     /** The colors of the theme, whose hue then goes by the cover */
     private val textColors: Map<TextView, Int> =
@@ -67,11 +76,23 @@ class OrderPageHolder(
         author.show(row.author)
         info.show(row.info)
         progress.text = row.progress
+        progress.isVisible = row.bar.total > 0
+        bar.isVisible = row.bar.total > 0
         bar.max = row.bar.total.coerceAtLeast(1)
         bar.progress = row.bar.done
         addedButton.isCheckable = true
         addedButton.isChecked = true
-        missingButton.isVisible = row.canFindMissing
+        missingButton.isVisible = row.canFindMissing || row.canFindRest || row.search != null
+        missingButton.text =
+            row.search?.short ?: context.getString(if (row.canFindRest) R.string.order_find_rest else R.string.order_find_missing)
+        missingButton.contentDescription = row.search?.text
+        val icon =
+            when (row.search?.isMoving) {
+                true -> spinner
+                false -> waitIcon
+                null -> searchIcon
+            }
+        if (missingButton.icon !== icon) missingButton.icon = icon
         libraryButton.isVisible = row.library != null
         row.library?.let { state ->
             libraryButton.setText(if (state == LibraryState.ADDED) R.string.in_library else R.string.add_to_library)

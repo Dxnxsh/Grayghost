@@ -22,6 +22,10 @@ import eu.kanade.tachiyomi.util.chapter.updateTrackChapterRead
 import eu.kanade.tachiyomi.util.system.launchIO
 import eu.kanade.tachiyomi.util.system.withIOContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -56,9 +60,17 @@ data class OrderIssue(
     val comic: OrderComic? = null,
     val manga: Manga? = null,
     val chapter: Chapter? = null,
+    /** Null for BatCave, where it is also looked for */
+    val source: Long? = null,
+    /** Its extension isn't installed, so that it can't be opened */
+    val isSourceMissing: Boolean = false,
 ) {
+    val place get() = entry.own?.place ?: ComicPlace.of(record, comic?.let(::SeriesRecord))
     val isSkipped get() = record.isSkipped && !isRead
-    val isToChoose get() = state == IssueState.CHOICE && !isRead && !isSkipped
+    val isToChoose get() = state == IssueState.CHOICE && !isRead && !isSkipped && entry.own == null
+
+    /** Its extension has to be installed first */
+    val isExtensionMissing get() = isSourceMissing || (state == IssueState.CHOICE && entry.own != null)
 
     /** Can be read, though its comic may still have to be looked up */
     val isNext get() = (state == IssueState.READY || state == IssueState.WAITING) && !isRead && !isSkipped
@@ -68,9 +80,15 @@ class OrderDetails(
     val order: ReadingOrder,
     val issues: List<OrderIssue>,
     private val series: Map<String, SeriesRecord>,
+    /** Whether there is an extension for a source, which is null for BatCave */
+    private val isInstalled: (Long?) -> Boolean = { true },
 ) {
     val read = issues.count { it.isRead }
     val next: OrderIssue? = issues.firstOrNull { it.isNext }
+    val firstToChoose: OrderIssue? = issues.firstOrNull { it.isToChoose }
+
+    /** What is left to read. When there is no [next], it can't be opened. */
+    val firstUnread: OrderIssue? = issues.firstOrNull { !it.isRead && !it.isSkipped }
     val toChoose = issues.filter { it.isToChoose }.distinctBy { it.entry.seriesKey }.size
 
     /**
@@ -93,16 +111,33 @@ class OrderDetails(
     /** Something that is read soon wasn't looked up yet */
     val isWaiting = issues.any { it.state == IssueState.WAITING && isNear(it) }
 
-    /** Series to look up now, the ones needed first at the start */
-    fun toLookUp(now: Long = System.currentTimeMillis()): List<OrderSeries> {
+    /** Series that weren't looked up yet */
+    val waitingSeries: Set<String> =
+        issues.filter { it.state == IssueState.WAITING && !it.isSkipped }.mapTo(LinkedHashSet()) { it.entry.seriesKey }
+
+    /** The ones among them that are left until the user gets closer, or asks for them */
+    val rest: Set<String> = waitingSeries - nearSeries
+
+    /**
+     * Series to look up now, the ones needed first at the start
+     *
+     * @param isWhole also those that are read much later
+     */
+    fun toLookUp(
+        now: Long = System.currentTimeMillis(),
+        isWhole: Boolean = false,
+    ): List<OrderSeries> {
         val states = issues.groupBy({ it.entry.seriesKey }, { it.state })
         val nextKey = next?.entry?.seriesKey
         val wantedSeries = order.series().associateBy { it.key }
-        return nearSeries.mapNotNull { wantedSeries[it] }.filter { wanted ->
+        return (if (isWhole) nearSeries + rest else nearSeries).mapNotNull { wantedSeries[it] }.filter { wanted ->
             val record = series[wanted.key]
             val age = now - (record?.checkedAt ?: 0)
             when {
-                record == null || IssueState.WAITING in states.getValue(wanted.key) -> true
+                IssueState.WAITING in states.getValue(wanted.key) -> true
+                wanted.isOwn -> false
+                !isInstalled(record?.comic?.source) -> false
+                record == null -> true
                 record.comic == null -> record.options.isEmpty() && age > NOT_FOUND_MS
                 IssueState.NO_ISSUE in states.getValue(wanted.key) -> age > NO_ISSUE_MS
                 // What was read elsewhere, and issues that came out since
@@ -124,7 +159,18 @@ class OrderDetails(
 /** The BatCave extension is missing */
 class NoBatCaveException : Exception()
 
-/** Brings together the lists, BatCave and what the app has of it. Nothing here needs an account. */
+/** Something went wrong at another source than BatCave */
+class OtherSourceException(
+    val source: String,
+    cause: Throwable,
+) : IOException(cause.message, cause)
+
+/**
+ * Brings together the lists, BatCave and what the app has of it. Nothing here needs an account.
+ *
+ * Only BatCave is searched by itself. In other sources it is the user who chooses the comics, and they are
+ * just kept up to date. BatCave's own id is never saved: null stands for it.
+ */
 class OrderLibrary(
     context: Context,
     /** The user waits for what is asked here, instead of it going on in the background */
@@ -134,11 +180,21 @@ class OrderLibrary(
 ) {
     val store = OrderStore(context)
     val pace = RequestPace(context)
+
+    /** For what the user doesn't wait for */
+    @Volatile
+    var rate = RequestPace.Rate.BACKGROUND
+    private val otherPaces = ConcurrentHashMap<Long, RequestPace>()
+    private val appContext = context.applicationContext
     private val state = context.getSharedPreferences("reading_order_state", Context.MODE_PRIVATE)
 
     /** The series this one is looking up, which the user may start to wait for */
     @Volatile
     private var busyWith: String? = null
+
+    /** For the log */
+    @Volatile
+    private var busyName = ""
 
     private fun isUrgent() = isAsked || busyWith?.let { it in urgent } == true
 
@@ -148,28 +204,83 @@ class OrderLibrary(
         if (isAsked) urgent += key
         try {
             locks.getOrPut(key) { Mutex() }.withLock {
+                refreshSingle(series)
+                if (series.isOwn) return settle()
                 val record = store.series[key]
                 if (System.currentTimeMillis() - (record?.checkedAt ?: 0) < JUST_NOW_MS) return
                 busyWith = key
+                busyName = series.title
                 val comic = record?.comic
                 if (comic != null) {
                     refresh(comic)
                     store.setChecked(key)
-                } else {
+                } else if (!isSourceMissing) {
                     store.setFound(key, find(series))
                 }
                 settle()
             }
         } finally {
             busyWith = null
+            busyName = ""
             if (isAsked) urgent -= key
         }
     }
 
-    fun findSource(): CatalogueSource? =
-        sourceManager.getCatalogueSources().firstOrNull { source ->
-            (source as? HttpSource)?.baseUrl?.toHttpUrlOrNull()?.host == BatCaveApi.BASE_URL.toHttpUrl().host
+    /** The comics chosen for single issues of [series], when the app has nothing of them, as after a restore */
+    private suspend fun refreshSingle(series: OrderSeries) {
+        val issues = store.issues
+        val places =
+            store
+                .getAll()
+                .flatMap { it.entries }
+                .filter { it.seriesKey == series.key }
+                .mapNotNull { ComicPlace.of(it, issues, emptyMap()) }
+                .distinct()
+        places.filter { isInstalled(it.source) }.forEach { place ->
+            val manga = db.getManga(place.url, place.source ?: sourceId).executeAsBlocking()
+            if (manga != null && db.getChapters(manga).executeAsBlocking().isNotEmpty()) return@forEach
+            refresh(OrderComic(place.url, manga?.title ?: series.name, manga?.thumbnail_url, source = place.source))
         }
+    }
+
+    /** The source with [id], which is null for BatCave. Null when its extension is missing. */
+    fun getSource(id: Long?): CatalogueSource? = if (id == null) findSource() else sourceManager.get(id) as? CatalogueSource
+
+    /** While the app starts it isn't known yet, and nothing should look missing */
+    fun isInstalled(id: Long?): Boolean = sourceManager.getCatalogueSources().isEmpty() || getSource(id) != null
+
+    /** Where the user can choose a comic, BatCave first and the others the way they are in Browse */
+    fun getSources(): List<CatalogueSource> {
+        val preferences = Injekt.get<PreferencesHelper>()
+        val languages = preferences.enabledLanguages().get()
+        val hidden = preferences.hiddenSources().get()
+        val others =
+            sourceManager
+                .getCatalogueSources()
+                .filter { it.lang in languages && it.id.toString() !in hidden && !isBatCave(it) }
+                .sortedBy { it.name.lowercase() }
+        return listOfNotNull(findSource()) + others
+    }
+
+    /** The source a comic was chosen from last, as the next one is probably there too. Null for BatCave. */
+    var lastPicked: Long?
+        get() = state.getLong(KEY_PICKED, 0).takeIf { it != 0L }
+        set(value) = state.edit { putLong(KEY_PICKED, value ?: 0) }
+
+    /** What to save for [source] */
+    fun idOf(source: CatalogueSource): Long? = source.id.takeUnless { isBatCave(source) }
+
+    fun findSource(): CatalogueSource? = sourceManager.getCatalogueSources().firstOrNull(::isBatCave)
+
+    /** Whether the extension is installed and trusted, from when the app knows it on */
+    val hasSource: Flow<Boolean> =
+        sourceManager.catalogueSources
+            .filter { it.isNotEmpty() }
+            .map { it.any(::isBatCave) }
+            .distinctUntilChanged()
+
+    private fun isBatCave(source: CatalogueSource) =
+        (source as? HttpSource)?.baseUrl?.toHttpUrlOrNull()?.host == BatCaveApi.BASE_URL.toHttpUrl().host
 
     /** The user has to install the extension. While the app starts it isn't known yet whether that is so. */
     val isSourceMissing: Boolean
@@ -184,7 +295,37 @@ class OrderLibrary(
             return id
         }
 
-    private fun source() = findSource() ?: throw NoBatCaveException()
+    private fun source(id: Long? = null): CatalogueSource =
+        getSource(id)
+            ?: throw if (id ==
+                null
+            ) {
+                NoBatCaveException()
+            } else {
+                OtherSourceException(sourceManager.getOrStub(id).toString(), NoBatCaveException())
+            }
+
+    /** Asks the source with [id] for something, when it is its turn */
+    private suspend fun <T> ask(
+        id: Long?,
+        kind: String,
+        block: suspend (CatalogueSource) -> T,
+    ): T =
+        withIOContext {
+            val source = source(id)
+            if (id == null) {
+                pace.await("$kind $busyName".trim(), rate, ::isUrgent)
+                return@withIOContext block(source)
+            }
+            try {
+                otherPaces.getOrPut(id) { RequestPace(appContext, id) }.await(kind, isAsked = ::isUrgent)
+                block(source)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                throw OtherSourceException(source.name, e)
+            }
+        }
 
     suspend fun load(order: ReadingOrder): OrderDetails = load(listOf(order)).single()
 
@@ -193,12 +334,15 @@ class OrderLibrary(
             val series = store.series
             val issues = store.issues
             val sourceId = sourceId
-            val shelves = HashMap<String, Shelf?>()
+            val shelves = HashMap<ComicPlace, Shelf?>()
+            val installed = HashMap<Long?, Boolean>()
 
-            fun shelf(url: String) =
-                shelves.getOrPut(url) {
-                    val manga = db.getManga(url, sourceId).executeAsBlocking() ?: return@getOrPut null
-                    Shelf(manga, db.getChapters(manga).executeAsBlocking())
+            fun isKnown(source: Long?) = installed.getOrPut(source) { isInstalled(source) }
+
+            fun shelf(place: ComicPlace) =
+                shelves.getOrPut(place) {
+                    val manga = db.getManga(place.url, place.source ?: sourceId).executeAsBlocking() ?: return@getOrPut null
+                    Shelf(manga, db.getChapters(manga).executeAsBlocking(), place.source)
                 }
 
             orders.map { order ->
@@ -206,20 +350,23 @@ class OrderLibrary(
                     order.entries.mapIndexed { position, entry ->
                         val record = issues[entry.issueKey] ?: IssueRecord()
                         val comic = series[entry.seriesKey]
-                        val url = record.comicUrl ?: comic?.comic?.url
-                        val shelf = url?.let(::shelf)
+                        val place = ComicPlace.of(entry, issues, series)
+                        val shelf = place?.let(::shelf)
+                        val isMissing = !isKnown(place?.source)
+                        val chapterUrl =
+                            entry.own?.chapterUrl
+                                ?: record.chapterUrl
+                                // That one belongs to the comic of the series, and not to one chosen for this issue
+                                ?: comic?.chapters?.get(entry.number)?.takeIf { record.comicUrl == null }
                         val chapter =
-                            if (record.chapterUrl != null) {
-                                shelf?.chapters?.find { it.url == record.chapterUrl }
-                            } else {
-                                shelf?.byNumber?.get(entry.number)
-                            }
+                            if (chapterUrl != null) shelf?.byUrl?.get(chapterUrl) else shelf?.byNumber?.get(entry.number)
                         val state =
                             when {
                                 chapter != null -> IssueState.READY
-                                comic == null -> IssueState.WAITING
-                                url != null && shelf?.chapters.isNullOrEmpty() -> IssueState.WAITING
-                                url != null -> IssueState.NO_ISSUE
+                                place != null && !shelf?.chapters.isNullOrEmpty() -> IssueState.NO_ISSUE
+                                // Nothing else can find it
+                                isMissing -> IssueState.CHOICE
+                                place != null || comic == null -> IssueState.WAITING
                                 comic.options.isNotEmpty() -> IssueState.CHOICE
                                 else -> IssueState.NO_COMIC
                             }
@@ -229,12 +376,14 @@ class OrderLibrary(
                             state = state,
                             isRead = record.isTicked || chapter?.read == true,
                             record = record,
-                            comic = comic?.comic,
+                            comic = entry.own?.let { OrderComic(it.comicUrl, entry.series, it.cover, source = it.source) } ?: comic?.comic,
                             manga = shelf?.manga,
                             chapter = chapter,
+                            source = place?.source,
+                            isSourceMissing = isMissing,
                         )
                     }
-                OrderDetails(order, found, series)
+                OrderDetails(order, found, series, ::isInstalled)
             }
         }
 
@@ -325,26 +474,38 @@ class OrderLibrary(
     private class Shelf(
         val manga: Manga,
         val chapters: List<Chapter>,
+        source: Long?,
     ) {
-        val byNumber = numbered(chapters)
+        val byUrl = chapters.associateBy { it.url }
+        val byNumber = numbered(chapters, manga.originalTitle.takeIf { source != null })
     }
 
     suspend fun search(
         query: String,
         page: Int = 1,
+        sourceId: Long? = null,
     ): Pair<List<SManga>, Boolean> =
-        withIOContext {
-            val source = source()
-            pace.await("search", ::isUrgent)
+        ask(sourceId, "search") { source ->
             val found = source.getSearchManga(page, query, source.getFilterList())
             found.mangas to found.hasNextPage
         }
 
-    suspend fun getChapters(comic: SManga): List<SChapter> =
-        withIOContext {
-            val source = source()
-            pace.await("issues", ::isUrgent)
+    suspend fun getChapters(
+        comic: SManga,
+        sourceId: Long? = null,
+    ): List<SChapter> =
+        ask(sourceId, "issues") { source ->
             source.getMangaUpdate(comic, emptyList(), fetchDetails = false, fetchChapters = true).chapters
+        }
+
+    /** Address of the first page of [chapter], or null when it has none */
+    suspend fun getFirstPage(
+        chapter: SChapter,
+        sourceId: Long? = null,
+    ): String? =
+        ask(sourceId, "pages") { source ->
+            val page = source.getPageList(chapter).firstOrNull() ?: return@ask null
+            page.imageUrl?.ifEmpty { null } ?: (source as? HttpSource)?.getImageUrl(page)
         }
 
     /** The comic of [series] when the app has it already */
@@ -404,7 +565,7 @@ class OrderLibrary(
             results.getValue(option.url).let { OrderComic(it.url, it.title, it.thumbnail_url, option.numbers.size) }
 
         return when (val decision = OrderMatching.decide(series, options)) {
-            null -> SeriesRecord(checkedAt = now)
+            null -> findByParts(series) ?: SeriesRecord(checkedAt = now)
             is SeriesDecision.Found -> {
                 val url = decision.option.url
                 save(results.getValue(url), chapters.getValue(url))
@@ -420,9 +581,39 @@ class OrderLibrary(
         }
     }
 
+    /**
+     * For a series whose whole name isn't on BatCave, such as one issue of an anthology that is a chapter
+     * there. Only one that fits exactly is taken, and otherwise the user chooses among what may be it.
+     */
+    private suspend fun findByParts(series: OrderSeries): SeriesRecord? {
+        val parts = OrderMatching.parts(series.name)
+        val number = series.numbers.singleOrNull()
+        if (number == null || parts.size !in 2..MAX_PARTS) return null
+        val options = mutableListOf<OrderComic>()
+        parts.forEach { part ->
+            val found = search(ComicTitles.query(part)).first.associateBy { it.url }
+            val plausible = OrderMatching.plausible(series.copy(name = part), found.values.map { SeriesOption(it.url, it.title) })
+            plausible.take(MAX_OPTIONS_OF_PART).forEach { option ->
+                val comic = found.getValue(option.url)
+                val chapters = getChapters(comic)
+                val numbers = numberedNames(chapters)
+                val result = OrderComic(comic.url, comic.title, comic.thumbnail_url, numbers.size)
+                val index = OrderMatching.chapterOf(series, part, comic.title, chapters.map { it.name })
+                if (index != null) {
+                    save(comic, chapters)
+                    val chapter = mapOf(number to chapters[index].url)
+                    return SeriesRecord(result, checkedAt = System.currentTimeMillis(), chapters = chapter)
+                }
+                if (OrderMatching.mayHave(series, option.copy(numbers = numbers))) options += result
+            }
+        }
+        if (options.isEmpty()) return null
+        return SeriesRecord(options = options.distinctBy { it.url }, checkedAt = System.currentTimeMillis())
+    }
+
     private suspend fun getAuthor(comic: SManga): String? =
         withIOContext {
-            pace.await("writer", ::isUrgent)
+            pace.await("writer", rate, ::isUrgent)
             source()
                 .getMangaUpdate(comic, emptyList(), fetchDetails = true, fetchChapters = false)
                 .manga
@@ -438,16 +629,43 @@ class OrderLibrary(
                 title = comic.title
                 thumbnail_url = comic.cover
             }
-        return save(sManga, getChapters(sManga))
+        return save(sManga, getChapters(sManga, comic.source), comic.source)
     }
 
-    /** Without this it would only be on BatCave. It doesn't add it to the library. */
+    /** Takes [comic] for [entry], and for the rest of its series unless that has another one already */
+    suspend fun choose(
+        entry: OrderEntry,
+        comic: OrderComic,
+        chapters: List<SChapter>,
+    ) = withIOContext {
+        val sManga =
+            SManga.create().apply {
+                url = comic.url
+                title = comic.title
+                thumbnail_url = comic.cover
+            }
+        // Before it is saved, as that can bring marks from the account
+        val issues =
+            load(store.getAll())
+                .flatMap { it.issues }
+                .filter { it.entry.seriesKey == entry.seriesKey }
+                .distinctBy { it.entry.issueKey }
+        save(sManga, chapters, comic.source)
+        val numbers = numbered(chapters, comic.title.takeIf { comic.source != null }).keys
+        val choice = ComicChoice.of(issues, entry, comic, numbers, System.currentTimeMillis())
+        choice.issues.forEach { (key, record) -> store.changeIssues(listOf(key)) { record } }
+        choice.series?.let { store.setSeries(entry.seriesKey, it) }
+        settle()
+    }
+
+    /** Without this it would only be at its source. It doesn't add it to the library. */
     suspend fun save(
         comic: SManga,
         chapters: List<SChapter>,
+        sourceId: Long? = null,
     ): Manga =
         withIOContext {
-            val source = source()
+            val source = source(sourceId)
             val manga =
                 db.getManga(comic.url, source.id).executeAsBlocking()
                     ?: Manga.create(comic.url, comic.title, source.id).apply {
@@ -455,7 +673,7 @@ class OrderLibrary(
                         id = db.insertManga(this).executeAsBlocking().insertedId()
                     }
             if (chapters.isNotEmpty()) syncChaptersWithSource(db, chapters, manga, source)
-            takeOverReads(manga)
+            if (sourceId == null) takeOverReads(manga)
             manga
         }
 
@@ -464,7 +682,7 @@ class OrderLibrary(
         val service = Injekt.get<TrackManager>().services.firstOrNull { it is BatCave } as? BatCave ?: return
         if (!service.isLogged) return
         try {
-            pace.await("read status", ::isUrgent)
+            pace.await("read status", rate, ::isUrgent)
             val known = db.getTracks(manga).executeAsBlocking().find { it.sync_id == service.id }
             val track =
                 if (known != null) {
@@ -483,6 +701,7 @@ class OrderLibrary(
     companion object {
         private const val MAX_PAGES = 3
         private const val KEY_SOURCE = "source"
+        private const val KEY_PICKED = "picked_source"
 
         /** What the extension's source has as its id, made from its name, language and version */
         private const val BATCAVE_ID = 7422099479605463706L
@@ -493,16 +712,26 @@ class OrderLibrary(
         private val locks = ConcurrentHashMap<String, Mutex>()
 
         private const val MAX_OPTIONS = 5
+        private const val MAX_PARTS = 3
+        private const val MAX_OPTIONS_OF_PART = 2
 
-        /** The single issues among [chapters] by their number */
-        fun <T : SChapter> numbered(chapters: List<T>): Map<String, T> {
+        /**
+         * The single issues among [chapters] by their number
+         *
+         * @param title of a comic that isn't on BatCave, where a number may be written in other ways
+         */
+        fun <T : SChapter> numbered(
+            chapters: List<T>,
+            title: String? = null,
+        ): Map<String, T> {
+            fun issue(name: String) = if (title == null) ComicTitles.issue(name) else ComicTitles.issueOf(name, title)
             val single = chapters.singleOrNull()
-            if (single != null && ComicTitles.issue(single.name) == null && ComicTitles.edition(single.name) == null) {
+            if (single != null && issue(single.name) == null && ComicTitles.edition(single.name) == null) {
                 // A one-shot often has no number
                 return mapOf("1" to single)
             }
             val numbered = LinkedHashMap<String, T>()
-            chapters.forEach { chapter -> ComicTitles.issue(chapter.name)?.let { numbered.putIfAbsent(it, chapter) } }
+            chapters.forEach { chapter -> issue(chapter.name)?.let { numbered.putIfAbsent(it, chapter) } }
             return numbered
         }
 

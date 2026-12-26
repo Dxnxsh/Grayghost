@@ -32,7 +32,7 @@ Get the app from the [releases page](https://github.com/Dxnxsh/Grayghost/release
 
 ## Features
 
-Grayghost adds reading orders and comic tracking to TachiyomiJ2K. Both rely on a third-party extension for BatCave, which is not part of this project.
+Grayghost adds reading orders and comic tracking to TachiyomiJ2K. Finding issues automatically and comic tracking rely on a third-party extension for BatCave, which is not part of this project. With other extensions, you choose the comics yourself.
 
 ### Reading orders
 
@@ -41,6 +41,7 @@ Grayghost adds reading orders and comic tracking to TachiyomiJ2K. Both rely on a
 * All issues in one list, in the right order, even when the story runs through many series
 * Pick up where you left off, from the reading order or from Recents
 * Issues you've already read are ticked off, and each comic's page shows the reading orders it's in
+* Make your own reading lists, with comics or manga from any extension
 * Open your own `.cbl` files
 
 ### Comic tracking

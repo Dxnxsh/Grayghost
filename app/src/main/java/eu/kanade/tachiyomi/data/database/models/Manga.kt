@@ -4,6 +4,7 @@ import android.content.Context
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
+import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.source.SourceManager
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.ui.reader.settings.OrientationType
@@ -197,6 +198,22 @@ interface Manga : SManga {
         }
     }
 
+    /** Whether it is surely manga, which is read from right to left, unlike what else there is */
+    fun isRightToLeft(): Boolean {
+        val source = Injekt.get<SourceManager>().getOrStub(source)
+        return isRightToLeft(source.name, (source as? CatalogueSource)?.lang)
+    }
+
+    fun isRightToLeft(
+        sourceName: String,
+        sourceLang: String?,
+    ): Boolean {
+        val tags = genre?.split(",")?.map { it.trim().lowercase(Locale.US) } ?: emptyList()
+        if (tags.any(::isMangaTag)) return true
+        if (tags.any { isSeriesTag(it) }) return false
+        return sourceName.contains("manga", true) || sourceLang == "ja"
+    }
+
     fun isSeriesTag(tag: String): Boolean {
         val tagLower = tag.lowercase(Locale.ROOT)
         return isMangaTag(tagLower) ||
@@ -236,7 +253,10 @@ interface Manga : SManga {
             sourceName.contains("tapas", true) ||
             sourceName.contains("ComicExtra", true) ||
             sourceName.contains("Read Comics Online", true) ||
-            sourceName.contains("ReadComicOnline", true)
+            sourceName.contains("ReadComicOnline", true) ||
+            sourceName.contains("ReadComicsOnline", true) ||
+            sourceName.contains("XoxoComics", true) ||
+            sourceName.contains("BatCave", true)
 
     fun isOneShotOrCompleted(db: DatabaseHelper): Boolean {
         val tags by lazy { genre?.split(",")?.map { it.trim().lowercase(Locale.US) } }

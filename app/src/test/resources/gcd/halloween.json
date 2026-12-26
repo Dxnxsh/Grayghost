@@ -1,0 +1,47 @@
+{
+ "next": null,
+ "results": [
+  {
+   "id": 5224,
+   "name": "Batman: Ghosts Legends of the Dark Knight Halloween Special",
+   "year_began": 1995,
+   "publication_type": "magazine",
+   "binding": "squarebound"
+  },
+  {
+   "id": 7338,
+   "name": "Batman: Legends of the Dark Knight Halloween Special",
+   "year_began": 1993,
+   "publication_type": "magazine",
+   "binding": "squarebound"
+  },
+  {
+   "id": 223574,
+   "name": "Batman: Legends of the Dark Knight Halloween Special 1 (Facsimile Edition)",
+   "year_began": 2025,
+   "publication_type": "magazine",
+   "binding": "saddle-stitched"
+  },
+  {
+   "id": 84148,
+   "name": "Batman: Legends of the Dark Knight Halloween Special Edition",
+   "year_began": 2014,
+   "publication_type": "magazine",
+   "binding": "Saddle-Stitched"
+  },
+  {
+   "id": 9861,
+   "name": "Batman: Madness A Legends of the Dark Knight Halloween Special",
+   "year_began": 1994,
+   "publication_type": "magazine",
+   "binding": "squarebound"
+  },
+  {
+   "id": 224671,
+   "name": "Batman: Madness A Legends of the Dark Knight Halloween Special (Facsimile Edition)",
+   "year_began": 2025,
+   "publication_type": "magazine",
+   "binding": "saddle-stitched"
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+<!-- Blueprint paper, so that the test app is easy to tell from the real one -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1000"
+    android:viewportHeight="1000">
+    <path
+        android:fillColor="#1B5AA6"
+        android:pathData="M0,0 L1000,0 L1000,1000 L0,1000 Z" />
+    <path
+        android:strokeWidth="3"
+        android:strokeAlpha="0.16"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M55.6,0 L55.6,1000 M0,55.6 L1000,55.6 M111.1,0 L111.1,1000 M0,111.1 L1000,111.1 M222.2,0 L222.2,1000 M0,222.2 L1000,222.2 M277.8,0 L277.8,1000 M0,277.8 L1000,277.8 M388.9,0 L388.9,1000 M0,388.9 L1000,388.9 M444.4,0 L444.4,1000 M0,444.4 L1000,444.4 M555.6,0 L555.6,1000 M0,555.6 L1000,555.6 M611.1,0 L611.1,1000 M0,611.1 L1000,611.1 M722.2,0 L722.2,1000 M0,722.2 L1000,722.2 M777.8,0 L777.8,1000 M0,777.8 L1000,777.8 M888.9,0 L888.9,1000 M0,888.9 L1000,888.9 M944.4,0 L944.4,1000 M0,944.4 L1000,944.4" />
+    <path
+        android:strokeWidth="4.5"
+        android:strokeAlpha="0.32"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M0,0 L0,1000 M0,0 L1000,0 M166.7,0 L166.7,1000 M0,166.7 L1000,166.7 M333.3,0 L333.3,1000 M0,333.3 L1000,333.3 M500,0 L500,1000 M0,500 L1000,500 M666.7,0 L666.7,1000 M0,666.7 L1000,666.7 M833.3,0 L833.3,1000 M0,833.3 L1000,833.3 M1000,0 L1000,1000 M0,1000 L1000,1000" />
+</vector>

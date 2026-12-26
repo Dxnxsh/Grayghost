@@ -534,7 +534,6 @@ class RecentsPresenter(
             if (readIn.isEmpty()) return@withIOContext OrderPlaces()
             try {
                 val library = OrderLibrary(preferences.context)
-                if (library.findSource() == null) return@withIOContext OrderPlaces()
                 findOrders(library, readIn, found, isMore, isSearch)
             } catch (e: CancellationException) {
                 throw e
@@ -567,7 +566,7 @@ class RecentsPresenter(
         read.forEach { entry ->
             val chapterId = entry.chapter.id ?: return@forEach
             val details = orderDetails[readIn[chapterId]] ?: return@forEach
-            if (details.issues.none { it.chapter?.id == chapterId }) return@forEach
+            if (details.issues.none { it.chapter?.id == chapterId && !it.isSourceMissing }) return@forEach
             val order = RecentOrder(details.order.id, details.order.name, entry.manga)
             orders[chapterId] = order
             // The others were read before it, and would all go on with the same issue
@@ -580,7 +579,7 @@ class RecentsPresenter(
                     (isMore && recentItems.any { it.chapter.id == chapter?.id }) ||
                     (viewType.isHistory && found.any { it.chapter.id == chapter?.id })
             next[chapterId] =
-                if (issue.state == IssueState.READY && chapter != null && manga != null && !isShown) {
+                if (issue.state == IssueState.READY && !issue.isSourceMissing && chapter != null && manga != null && !isShown) {
                     RecentOrder(order.id, order.name, manga) to chapter
                 } else {
                     // The reader goes on from there once the next one is found

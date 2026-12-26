@@ -62,9 +62,12 @@ import eu.kanade.tachiyomi.data.download.DownloadJob
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.data.image.coil.getBestColor
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
+import eu.kanade.tachiyomi.data.readingorder.OrderComic
+import eu.kanade.tachiyomi.data.readingorder.OrderLibrary
 import eu.kanade.tachiyomi.data.readingorder.OrderMembership
 import eu.kanade.tachiyomi.data.readingorder.OrderProgress
 import eu.kanade.tachiyomi.data.readingorder.OrderStore
+import eu.kanade.tachiyomi.data.readingorder.OwnList
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
 import eu.kanade.tachiyomi.databinding.MangaDetailsControllerBinding
 import eu.kanade.tachiyomi.source.CatalogueSource
@@ -90,7 +93,9 @@ import eu.kanade.tachiyomi.ui.manga.track.TrackItem
 import eu.kanade.tachiyomi.ui.manga.track.TrackingBottomSheet
 import eu.kanade.tachiyomi.ui.migration.manga.design.PreMigrationController
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
+import eu.kanade.tachiyomi.ui.readingorder.OrderAddController
 import eu.kanade.tachiyomi.ui.readingorder.OrderController
+import eu.kanade.tachiyomi.ui.readingorder.chooseList
 import eu.kanade.tachiyomi.ui.recents.RecentsController
 import eu.kanade.tachiyomi.ui.security.SecureActivityDelegate
 import eu.kanade.tachiyomi.ui.source.BrowseController
@@ -1047,6 +1052,7 @@ class MangaDetailsController :
                 ),
             )
         }
+        items.add(MaterialMenuSheet.MenuSheetItem(5, R.drawable.ic_format_list_numbered_24dp, R.string.order_add_to))
         val lastRead =
             presenter.allHistory.find { it.chapter_id == item.id }?.let {
                 activity?.timeSpanFromNow(R.string.read_, it.last_read) + "\n"
@@ -1059,10 +1065,27 @@ class MangaDetailsController :
                     2 -> startReadRange(position, RangeMode.Read)
                     3 -> startReadRange(position, RangeMode.Unread)
                     4 -> openChapterInWebView(item)
+                    5 -> addToOrder(item)
                 }
                 true
             }
         menuSheet.show()
+    }
+
+    /** Adds it to one of the reading orders the user made */
+    private fun addToOrder(item: ChapterItem) {
+        val activity = activity ?: return
+        val context = activity.applicationContext
+        val manga = presenter.manga
+        val library = OrderLibrary(context)
+        chooseList(activity, library.store) { orderId ->
+            val source = manga.source.takeIf { it != library.sourceId }
+            val comic = OrderComic(manga.url, manga.title, manga.thumbnail_url, source = source)
+            val number = OwnList.numberOf(item.chapter.name, manga.originalTitle, source == null)
+            val entry = OwnList.entry(comic, item.chapter.url, item.chapter.name, number)
+            library.store.edit(orderId) { OwnList.add(it, listOf(entry)) }
+            activity.toast(activity.resources.getQuantityString(R.plurals.order_added_count, 1, 1))
+        }
     }
 
     override fun onActionStateChanged(
@@ -1272,6 +1295,7 @@ class MangaDetailsController :
         menu ?: return
         val editItem = menu.findItem(R.id.action_edit)
         editItem?.isVisible = presenter.manga.favorite && !presenter.isLockedFromSearch
+        menu.findItem(R.id.action_add_to_order)?.isVisible = presenter.chapters.isNotEmpty() && !presenter.isLockedFromSearch
         menu.findItem(R.id.action_download)?.isVisible = !presenter.isLockedFromSearch &&
             !presenter.manga.isLocal()
         menu.findItem(R.id.action_mark_all_as_read)?.isVisible =
@@ -1295,6 +1319,7 @@ class MangaDetailsController :
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
             R.id.action_edit -> openEditMangaDialog()
+            R.id.action_add_to_order -> router.pushController(OrderAddController(presenter.manga).withFadeTransaction())
             R.id.action_open_in_web_view -> openInWebView()
             R.id.action_refresh_tracking -> presenter.refreshTracking(true)
             R.id.action_migrate ->

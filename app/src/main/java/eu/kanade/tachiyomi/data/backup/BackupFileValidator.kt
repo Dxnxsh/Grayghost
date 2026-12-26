@@ -38,7 +38,7 @@ class BackupFileValidator(
         val missingSources =
             sources
                 .filter { sourceManager.get(it.key) == null }
-                .map { sourceManager.getOrStub(it.key).name }
+                .map { it.value.ifBlank { sourceManager.getOrStub(it.key).name } }
                 .sorted()
 
         val trackers =

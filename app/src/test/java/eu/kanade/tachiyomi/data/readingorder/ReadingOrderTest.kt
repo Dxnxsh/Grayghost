@@ -252,6 +252,12 @@ class ReadingOrderTest {
         assertEquals(now, RequestPace.freeAt(List(max) { now - RequestPace.HOUR_MS }, now))
         val times = List(max) { now - 600_000 + it }
         assertEquals(times.first() + RequestPace.HOUR_MS, RequestPace.freeAt(times, now))
+        // More when the user wants a whole list, and then the background waits until it is below its own limit
+        val whole = RequestPace.Rate.WHOLE.maxPerHour
+        assertEquals(now, RequestPace.freeAt(times, now, whole))
+        val many = List(whole) { now - 600_000 + it }
+        assertEquals(many.first() + RequestPace.HOUR_MS, RequestPace.freeAt(many, now, whole))
+        assertEquals(many[whole - max] + RequestPace.HOUR_MS, RequestPace.freeAt(many, now))
     }
 
     @Test
@@ -271,6 +277,10 @@ class ReadingOrderTest {
         assertEquals("Series 200", details(read = 1000).toLookUp().first().name)
         assertEquals(10, details(read = 1000).toLookUp().size)
         assertFalse(details(read = 2000).isWaiting)
+        // Unless the user asks for the rest, and then what is read soon still comes first
+        assertEquals(390, details(read = 0).rest.size)
+        assertEquals((0..399).map { "Series $it" }, details(read = 0).toLookUp(isWhole = true).map { it.name })
+        assertEquals("Series 200", details(read = 1000).toLookUp(isWhole = true).first().name)
     }
 
     @Test

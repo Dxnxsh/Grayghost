@@ -173,7 +173,15 @@ class PreferencesHelper(
 
     fun colorFilterMode() = flowPrefs.getInt(Keys.colorFilterMode, 0)
 
-    fun defaultReadingMode() = prefs.getInt(Keys.defaultReadingMode, ReadingModeType.RIGHT_TO_LEFT.flagValue)
+    /** Until the user chose one, everything is read like a comic, except for what is surely manga */
+    fun defaultReadingMode(manga: Manga?): Int =
+        when {
+            hasChosenReadingMode() -> prefs.getInt(Keys.defaultReadingMode, ReadingModeType.LEFT_TO_RIGHT.flagValue)
+            manga?.isRightToLeft() == true -> ReadingModeType.RIGHT_TO_LEFT.flagValue
+            else -> ReadingModeType.LEFT_TO_RIGHT.flagValue
+        }
+
+    fun hasChosenReadingMode() = prefs.contains(Keys.defaultReadingMode)
 
     fun defaultOrientationType() = flowPrefs.getInt(Keys.defaultOrientationType, OrientationType.FREE.flagValue)
 

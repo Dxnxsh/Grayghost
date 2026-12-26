@@ -28,8 +28,12 @@ class IntListMatPreference
         var entries: List<String> = emptyList()
         var customSelectedValue: Int? = null
 
+        /** Shown until something is chosen, when that isn't the same as the default value */
+        var unsetSummaryRes: Int? = null
+
         override var customSummaryProvider: SummaryProvider<MatPreference>? =
             SummaryProvider<MatPreference> {
+                unsetSummaryRes?.takeIf { sharedPreferences?.contains(key) != true }?.let { return@SummaryProvider context.getString(it) }
                 val index = entryValues.indexOf(sharedPreferences?.getInt(key, defValue) ?: defValue)
                 if (entries.isEmpty() || index == -1) {
                     ""

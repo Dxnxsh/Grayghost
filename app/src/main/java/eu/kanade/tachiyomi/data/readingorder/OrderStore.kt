@@ -17,7 +17,7 @@ import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
 
-/** A comic on BatCave */
+/** A comic on BatCave, or where the user chose one */
 @Serializable
 data class OrderComic(
     val url: String,
@@ -26,6 +26,8 @@ data class OrderComic(
     /** How many single issues it has, when that was looked up */
     val issues: Int = 0,
     val author: String? = null,
+    /** Null for BatCave */
+    val source: Long? = null,
 )
 
 /** What is known about a series of a list. It holds for every list that has the series. */
@@ -37,6 +39,8 @@ data class SeriesRecord(
     /** Set by the user, so a new search must not replace it */
     val isChosen: Boolean = false,
     val checkedAt: Long = 0,
+    /** Chapters of [comic] by the number of the issue they are, where the comic calls them something else */
+    val chapters: Map<String, String> = emptyMap(),
 )
 
 /** What the user said about a single issue */
@@ -49,9 +53,11 @@ data class IssueRecord(
     val isTicked: Boolean = false,
     /** Marked as read before its comic was found, which gets the mark as soon as it is */
     val isPending: Boolean = false,
+    /** Where [comicUrl] is. Null for BatCave. */
+    val comicSource: Long? = null,
 )
 
-/** Keeps the lists that were added and which BatCave comics belong to them. */
+/** Keeps the lists that were added and which comics belong to them. */
 class OrderStore(
     context: Context,
 ) {
@@ -71,6 +77,12 @@ class OrderStore(
     fun get(id: String): ReadingOrder? = synchronized(lock) { read(orderFile(id), ReadingOrder.serializer()) }
 
     fun add(order: ReadingOrder) = change { write(orderFile(order.id), ReadingOrder.serializer(), order) }
+
+    /** Changes the list with [id] as it is now */
+    fun edit(
+        id: String,
+        change: (ReadingOrder) -> ReadingOrder,
+    ) = change { get(id)?.let { write(orderFile(id), ReadingOrder.serializer(), change(it)) } }
 
     fun remove(id: String) = change { AtomicFile(orderFile(id)).delete() }
 

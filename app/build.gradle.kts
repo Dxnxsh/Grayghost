@@ -4,7 +4,6 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     id(Plugins.androidApplication)
     kotlin(Plugins.kotlinAndroid)
-    kotlin(Plugins.kapt)
     id(Plugins.kotlinParcelize)
     id(Plugins.kotlinSerialization)
     id("com.google.android.gms.oss-licenses-plugin")
@@ -17,7 +16,11 @@ if (file("google-services.json").exists() && gradle.startParameter.taskRequests.
     apply(plugin = "com.google.firebase.crashlytics")
 }
 
-val supportedAbis = setOf("armeabi-v7a", "arm64-v8a")
+// -Pquick is for trying out changes: only for newer devices, and with a build time that stays the same until
+// the next commit, as a new one makes everything compile again
+val isQuick = providers.gradleProperty("quick").isPresent
+
+val supportedAbis = if (isQuick) setOf("arm64-v8a") else setOf("armeabi-v7a", "arm64-v8a")
 
 android {
     compileSdk = AndroidVersions.compileSdk
@@ -35,7 +38,7 @@ android {
         buildConfigField("String", "COMMIT_COUNT", "\"${getCommitCount()}\"")
         buildConfigField("String", "BETA_COUNT", "\"${getBetaCount()}\"")
         buildConfigField("String", "COMMIT_SHA", "\"${getGitSha()}\"")
-        buildConfigField("String", "BUILD_TIME", "\"${getBuildTime()}\"")
+        buildConfigField("String", "BUILD_TIME", "\"${if (isQuick) getCommitTime() else getBuildTime()}\"")
         buildConfigField("Boolean", "INCLUDE_UPDATER", "false")
         buildConfigField("boolean", "BETA", "false")
 
@@ -51,7 +54,7 @@ android {
 
     splits {
         abi {
-            isEnable = true
+            isEnable = !isQuick
             reset()
             include(*supportedAbis.toTypedArray())
             isUniversalApk = true

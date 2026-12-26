@@ -16,6 +16,9 @@ object ComicTitles {
     private val yearRegex = Regex("""\s*\((\d{4})[^)]*\)\s*$""")
     private val volumeRegex = Regex("""\s*\(Vol\. \d+\)""")
     private val issueRegex = Regex("""#\s*(-?\d+(?:\.\w+)?|½)\s*$""")
+    private val anyYearsRegex = Regex("""\(\d{4}[^)]*\)""")
+    private val namedIssueRegex = Regex("""(?:#|\b(?:issue|chapter|ch\.|no\.))\s*#?\s*(\d+(?:\.\w+)?)\b""", RegexOption.IGNORE_CASE)
+    private val bareIssueRegex = Regex("""[-:]?\s*(\d+(?:\.\d+)?)""")
     private val editionRegex = Regex("""\b(TPB|annual|special|omnibus|HC)\b""", RegexOption.IGNORE_CASE)
     private val collectedRegex = Regex("""\b(?:TPB|Vol\.)\s*(\d+)\b""")
 
@@ -43,6 +46,21 @@ object ComicTitles {
             ?.groupValues
             ?.get(1)
             ?.let(::number)
+    }
+
+    /**
+     * Like [issue], for sites that don't write a number the way BatCave does: "Issue 12", "#12 - The Name" or
+     * just "Batman (2016) 12" in the comic called [title]
+     */
+    fun issueOf(
+        chapter: String,
+        title: String,
+    ): String? {
+        issue(chapter)?.let { return it }
+        if (editionRegex.containsMatchIn(chapter)) return null
+        val text = chapter.replace(anyYearsRegex, " ").trim()
+        val found = namedIssueRegex.find(text) ?: bareIssueRegex.matchEntire(text.replaceFirst(name(title), "", ignoreCase = true).trim())
+        return found?.groupValues?.get(1)?.let(::number)
     }
 
     /** Year of the annual a chapter called "#Annual 2025" is */

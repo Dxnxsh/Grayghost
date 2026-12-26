@@ -87,4 +87,20 @@ class ComicTitlesTest {
         assertEquals(2025, ComicTitles.annualYear("Absolute Batman (2024-) #Annual 2025"))
         assertNull(ComicTitles.annualYear("#12"))
     }
+
+    @Test
+    fun `other sites write issue numbers in other ways`() {
+        fun number(chapter: String) = ComicTitles.issueOf(chapter, "Batman: Year 100 (2006)")
+        assertEquals("3", number("Issue #3"))
+        assertEquals("3", number("Batman: Year 100 (2006) Issue 3"))
+        assertEquals("3", number("Batman: Year 100 (2006) 3"))
+        assertEquals("3", number("Batman: Year 100 #003 (2006)"))
+        assertEquals("3", number("#3 - The End"))
+        assertEquals("3", number("Chapter 3: The End"))
+        assertEquals("3", number("3"))
+        assertNull(number("Batman: Year 100"))
+        assertNull(number("Annual 3"))
+        assertNull(number("TPB 1"))
+        assertNull(number("Full"))
+    }
 }

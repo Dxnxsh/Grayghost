@@ -19,7 +19,8 @@ class OrderMembershipTest {
         url: String,
         series: Map<String, SeriesRecord> = this.series,
         issues: Map<String, IssueRecord> = emptyMap(),
-    ) = OrderMembership.holding(orders, url, series, issues).map { it.id }
+        source: Long? = null,
+    ) = OrderMembership.holding(orders, ComicPlace(source, url), series, issues).map { it.id }
 
     @Test
     fun `finds every list with the comic`() {
@@ -40,5 +41,13 @@ class OrderMembershipTest {
         val options = mapOf(batman.seriesKey to SeriesRecord(options = listOf(OrderComic("/batman", "Batman"))))
         assertEquals(emptyList<String>(), find("/batman", series = options))
         assertEquals(emptyList<String>(), find("/batman", series = emptyMap()))
+    }
+
+    @Test
+    fun `the same address at another source is another comic`() {
+        val elsewhere = mapOf(batman.seriesKey to SeriesRecord(OrderComic("/batman", "Batman", source = 9)))
+        assertEquals(listOf("both"), find("/batman", series = elsewhere, source = 9))
+        assertEquals(emptyList<String>(), find("/batman", series = elsewhere))
+        assertEquals(emptyList<String>(), find("/batman", source = 9))
     }
 }

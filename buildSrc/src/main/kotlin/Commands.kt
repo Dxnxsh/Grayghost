@@ -28,9 +28,17 @@ fun Project.getGitSha(): String {
 }
 
 fun Project.getBuildTime(): String {
+    return formatTime(Date())
+}
+
+fun Project.getCommitTime(): String {
+    return formatTime(Date(runCommand("git log -1 --format=%ct").toLong() * 1000))
+}
+
+private fun formatTime(date: Date): String {
     val df = SimpleDateFormat("yyyy-MM-dd'T'HH:mm'Z'")
     df.timeZone = TimeZone.getTimeZone("UTC")
-    return df.format(Date())
+    return df.format(date)
 }
 
 fun Project.runCommand(command: String): String {

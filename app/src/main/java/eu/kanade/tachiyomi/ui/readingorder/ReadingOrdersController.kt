@@ -33,6 +33,7 @@ import eu.kanade.tachiyomi.util.view.setOnQueryTextChangeListener
 import eu.kanade.tachiyomi.util.view.withFadeTransaction
 import eu.kanade.tachiyomi.widget.EmptyView
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
@@ -47,6 +48,9 @@ class ReadingOrdersController :
     private var featured = emptyList<FeaturedSection>()
     private var shownWidth = 0
 
+    /** Without BatCave nothing of the featured lists can be read. Null until the app knows its extensions. */
+    private var hasSource: Boolean? = null
+
     override fun getTitle(): String? = view?.context?.getString(R.string.reading_orders)
 
     override fun getSearchTitle(): String? = view?.context?.getString(R.string.order_search_hint)
@@ -59,7 +63,15 @@ class ReadingOrdersController :
             shownWidth = recycler.width
             recycler.post { if (isBindingInitialized && this.view != null) show() }
         }
-        val loading = viewScope.launch { loadFeatured(view.context.applicationContext) }
+        val loading = Job()
+        viewScope.launch {
+            library.hasSource.collect { found ->
+                hasSource = found
+                show()
+                if (found || withIOContext { library.store.getAll().isNotEmpty() }) loadFeatured(view.context.applicationContext)
+                loading.complete()
+            }
+        }
         viewScope.launch {
             // The own lists get their covers from there, which are usually saved
             withTimeoutOrNull(FEATURED_WAIT_MS) { loading.join() }
@@ -104,6 +116,7 @@ class ReadingOrdersController :
         context: Context,
         orders: List<OrderDetails>,
     ): List<OrderRow> {
+        if (hasSource == false) return emptyList()
         val added = orders.associateBy { it.order.id }
         val rows =
             featured.map { section ->
@@ -149,7 +162,7 @@ class ReadingOrdersController :
         context: Context,
         orders: List<OrderDetails>,
     ): List<OrderRow> {
-        val (finished, open) = orders.partition { it.read == it.issues.size }
+        val (finished, open) = orders.partition { it.issues.isNotEmpty() && it.read == it.issues.size }
         val (started, waiting) = open.partition { it.read > 0 }
         val covers =
             featured.flatMap { it.orders }.associateBy { OrderCatalogue.idOf(it.item) }
@@ -197,16 +210,20 @@ class ReadingOrdersController :
         val adapter = adapter ?: return
         val context = binding.root.context
         val orders = orders ?: return
-        if (shownWidth == 0) return
+        if (shownWidth == 0 || hasSource == null) return
         binding.progress.isVisible = false
-        val isEmpty = orders.isEmpty() && featured.isEmpty()
+        val isEmpty = orders.isEmpty() && (featured.isEmpty() || hasSource == false)
         adapter.submitList(if (isEmpty) emptyList() else ownRows(context, orders) + featuredRows(context, orders))
         if (isEmpty) {
             val action = EmptyView.Action(R.string.order_add) { openCatalogue() }
-            binding.emptyView.show(R.drawable.ic_format_list_numbered_24dp, R.string.order_none, listOf(action))
+            val create = EmptyView.Action(R.string.order_create) { createList() }
+            binding.emptyView.show(R.drawable.ic_format_list_numbered_24dp, R.string.order_none, listOf(action, create))
         } else {
             binding.emptyView.hide()
         }
+        // Otherwise the button is beside the featured lists
+        val isAlone = !isEmpty && hasSource == false
+        showFab(if (isAlone) context.getString(R.string.order_add) else null, R.drawable.ic_add_24dp) { openCatalogue() }
     }
 
     override fun onHeaderAction(id: String) = openCatalogue()
@@ -261,6 +278,10 @@ class ReadingOrdersController :
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == R.id.action_create) {
+            createList()
+            return true
+        }
         if (item.itemId != R.id.action_open_file) return super.onOptionsItemSelected(item)
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
         try {
@@ -320,6 +341,8 @@ internal fun askToAdd(
     activity: Activity,
     store: OrderStore,
     order: ReadingOrder,
+    /** Without BatCave the user chooses the comics */
+    isFoundByItself: Boolean,
     /** Searches for a series by its name */
     onSearch: (String) -> Unit,
     onAdded: () -> Unit,
@@ -342,8 +365,14 @@ internal fun askToAdd(
     } else {
         dialog
             .setTitle(order.name)
-            .setMessage(activity.getString(R.string.order_add_info, order.entries.size, series.size, order.info))
-            .setPositiveButton(R.string.add) { _, _ -> add() }
+            .setMessage(
+                activity.getString(
+                    if (isFoundByItself) R.string.order_add_info else R.string.order_add_info_choose,
+                    order.entries.size,
+                    series.size,
+                    order.info,
+                ),
+            ).setPositiveButton(R.string.add) { _, _ -> add() }
     }
     dialog.show()
 }
